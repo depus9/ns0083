@@ -1,5 +1,9 @@
 <?php
 
+use AquaVault\Theme\CacheFilters\BrandIcon;
+use AquaVault\Theme\CacheFilters\BrandLogo;
+use AquaVault\Theme\Sections\FooterLinks;
+use AquaVault\Theme\Sections\Hero;
 use Webkul\Theme\Enums\SectionTypeEnum;
 
 return [
@@ -182,6 +186,35 @@ return [
                     */
 
                     'placeholders' => [],
+                ],
+            ],
+        ],
+
+        'aquavault' => [
+            'name' => 'AquaVault',
+            'assets_path' => 'public/themes/shop/aquavault',
+            'views_path' => 'resources/themes/aquavault/views',
+            'views_namespace' => 'aquavault',
+            'vite' => [
+                'hot_file' => 'aquavault-vite.hot',
+                'build_directory' => 'themes/shop/aquavault/build',
+                'package_assets_directory' => 'src/Resources/assets',
+            ],
+            'customize' => [
+                'sections' => [
+                    Hero::class,
+                    SectionTypeEnum::STATIC_CONTENT,
+                    SectionTypeEnum::PRODUCT_CAROUSEL,
+                    SectionTypeEnum::CATEGORY_CAROUSEL,
+                    SectionTypeEnum::IMAGE_CAROUSEL,
+                    SectionTypeEnum::SERVICES_CONTENT,
+                    FooterLinks::class,
+                ],
+                'image_cache' => [
+                    'templates' => [
+                        'brand-logo' => BrandLogo::class,
+                        'brand-icon' => BrandIcon::class,
+                    ],
                 ],
             ],
         ],

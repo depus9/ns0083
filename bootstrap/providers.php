@@ -1,6 +1,7 @@
 <?php
 
 use App\Providers\AppServiceProvider;
+use AquaVault\Theme\Providers\AquaVaultServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
 use Webkul\BookingProduct\Providers\BookingProductServiceProvider;
@@ -56,6 +57,7 @@ return [
      */
     OmnibusServiceProvider::class,
     AdminServiceProvider::class,
+    AquaVaultServiceProvider::class,
     AttributeServiceProvider::class,
     BookingProductServiceProvider::class,
     CMSServiceProvider::class,

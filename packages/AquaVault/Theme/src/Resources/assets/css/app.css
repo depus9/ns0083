@@ -1,0 +1,710 @@
+/**
+ * Scans this theme and the Shop package, because every storefront view the theme does not
+ * override still renders from Shop and needs its classes in this build.
+ */
+@import "tailwindcss" source(none);
+
+@source "../../../";
+@source "../../../../../../Webkul/Shop/src";
+
+@theme {
+    /**
+     * Breakpoints — the widths at which the layout changes.
+     *
+     * Kept identical to Shop so the views this theme falls back to lay out as they were built.
+     */
+    --breakpoint-2xl:  1440px;
+    --breakpoint-xl:   1240px;
+    --breakpoint-1180: 1180px;
+    --breakpoint-1060: 1060px;
+    --breakpoint-lg:   1024px;
+    --breakpoint-991:  991px;
+    --breakpoint-868:  868px;
+    --breakpoint-md:   768px;
+    --breakpoint-sm:   525px;
+
+    /**
+     * Storefront palette, drawn from the NN Cichlids logo: indigo for the brand, royal blue
+     * for actions and crimson for accents.
+     */
+    --color-av-brand:        #1b2a8f;
+    --color-av-brand-dark:   #141f6e;
+    --color-av-brand-ink:    #14123a;
+    --color-av-primary:      #0b35c9;
+    --color-av-primary-dark: #0828a0;
+    --color-av-primary-soft: #e8edfc;
+    --color-av-accent:       #c8102e;
+    --color-av-action:       #c8102e;
+    --color-av-action-dark:  #a10c25;
+    --color-av-bg:           #f5f6fa;
+    --color-av-surface:      #ffffff;
+    --color-av-surface-2:    #f8f9fc;
+    --color-av-surface-3:    #eef0f7;
+    --color-av-ink:          #171a33;
+    --color-av-muted:        #63677d;
+    --color-av-line:         #dde0ec;
+    --color-av-success:      hsl(142 62% 32%);
+    --color-av-danger:       #c8102e;
+    --color-av-amber:        hsl(42 100% 50%);
+
+    /**
+     * Shop's named colours, remapped to the storefront palette so the views this theme does
+     * not override pick up the brand without being copied.
+     */
+    --color-navyBlue:    #0b35c9;
+    --color-lightOrange: #f5f6fa;
+    --color-darkGreen:   hsl(142 62% 32%);
+    --color-darkBlue:    #0b35c9;
+    --color-darkPink:    #c8102e;
+
+    /**
+     * Fonts — Archivo throughout; Shop's two families point at it for the same reason.
+     */
+    --font-archivo: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --font-poppins: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --font-dmserif: "Archivo", ui-sans-serif, system-ui, sans-serif;
+
+    /**
+     * The fallback font, pinned to the stack Tailwind 3 shipped.
+     */
+    --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+@utility container {
+    margin-inline: auto;
+    padding-inline: 24px;
+    max-width: 1408px;
+}
+
+/**
+ * Icons.
+ *
+ * Each icon is a utility rather than a plain class so it can carry variants.
+ *
+ * Only the glyphs the storefront actually uses are declared, and the scan of `src/`
+ * finds all but five of them on its own. Those five are named outside this package —
+ * `icon-share` by the SocialShare view, and the four service icons by the theme content
+ * the installer seeds — so nothing here mentions them and the scanner never sees them.
+ * They are safelisted for that reason alone; anything else added below is picked up
+ * automatically.
+ */
+@source inline("{icon-dollar-sign,icon-product,icon-share,icon-support,icon-truck}");
+@theme {
+    --icon-uncheck:                "\e941";
+    --icon-check-box:              "\e90f";
+    --icon-radio-unselect:         "\e931";
+    --icon-radio-select:           "\e930";
+    --icon-gdpr-safe:              "\e84f";
+    --icon-checkout-address:       "\e944";
+    --icon-edit:                   "\e943";
+    --icon-arrow-down:             "\e901";
+    --icon-arrow-left-stylish:     "\e902";
+    --icon-arrow-left:             "\e903";
+    --icon-arrow-right-stylish:    "\e904";
+    --icon-arrow-right:            "\e905";
+    --icon-arrow-up:               "\e906";
+    --icon-bin:                    "\e908";
+    --icon-calendar:               "\e90a";
+    --icon-camera:                 "\e90c";
+    --icon-cancel:                 "\e90d";
+    --icon-cart:                   "\e90e";
+    --icon-swap:                   "\e910";
+    --icon-compare:                "\e911";
+    --icon-dollar-sign:            "\e913";
+    --icon-double-arrow:           "\e914";
+    --icon-download:               "\e915";
+    --icon-error:                  "\e917";
+    --icon-eye:                    "\e918";
+    --icon-funnel:                 "\e919";
+    --icon-filter:                 "\e91b";
+    --icon-flate-rate:             "\e91c";
+    --icon-grid-view-fill:         "\e91e";
+    --icon-grid-view:              "\e91f";
+    --icon-hamburger:              "\e920";
+    --icon-heart-fill:             "\e923";
+    --icon-heart:                  "\e924";
+    --icon-listing-fill:           "\e927";
+    --icon-listing:                "\e928";
+    --icon-location:               "\e929";
+    --icon-minus:                  "\e92a";
+    --icon-more:                   "\e92b";
+    --icon-orders:                 "\e92c";
+    --icon-pen:                    "\e92d";
+    --icon-plus:                   "\e92e";
+    --icon-product:                "\e92f";
+    --icon-search:                 "\e933";
+    --icon-share:                  "\e934";
+    --icon-sort:                   "\e935";
+    --icon-star-fill:              "\e938";
+    --icon-star:                   "\e939";
+    --icon-support:                "\e93a";
+    --icon-toast-done:             "\e93c";
+    --icon-toast-error:            "\e93d";
+    --icon-toast-exclamation-mark: "\e93e";
+    --icon-toast-info:             "\e93f";
+    --icon-truck:                  "\e940";
+    --icon-users:                  "\e942";
+}
+
+@utility icon-* {
+    &::before { content: --value(--icon-*); }
+}
+
+/**
+ * Base.
+ *
+ * Element defaults, and the handful of v3 behaviours v4 dropped that the storefront
+ * still relies on — the grey border, the pointer on buttons, the grey placeholder.
+ */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+
+    * {
+        @apply box-border font-archivo;
+    }
+
+    body {
+        @apply bg-av-bg text-av-ink antialiased;
+    }
+
+    :focus-visible:not(input, textarea, select) {
+        @apply outline-2 outline-offset-2 outline-av-primary;
+    }
+
+    html {
+        margin-top: 0 !important;
+    }
+
+    input {
+        @apply outline-none;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        @apply text-gray-400;
+    }
+
+    button:disabled,
+    button:disabled:hover {
+        @apply cursor-not-allowed opacity-50;
+    }
+
+    img.lazy {
+        visibility: hidden;
+    }
+
+    ::selection {
+        background-color: rgba(15, 118, 110, .2);
+    }
+}
+
+@font-face {
+    font-family: "Archivo";
+    src: url("../fonts/archivo-latin.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "bagisto-shop";
+    src: url("../fonts/bagisto-shop.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/**
+ * Components.
+ *
+ * The repeated pieces of the storefront — the icon font, the scrollbar, the shared
+ * blocks — named once here so a view spells out only what is particular to it.
+ */
+@layer components {
+    .direction-ltr {
+        direction: ltr;
+    }
+
+    .direction-rtl {
+        direction: rtl;
+    }
+
+    [class^="icon-"],
+    [class*=" icon-"] {
+        font-family: "bagisto-shop" !important;
+        speak: never;
+        font-style: normal;
+        font-weight: normal;
+        font-variant: normal;
+        text-transform: none;
+        line-height: 1 !important;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    .journal-scroll::-webkit-scrollbar {
+        width: 14px;
+        cursor: pointer;
+    }
+
+    .journal-scroll::-webkit-scrollbar-track {
+        background-color: #fff;
+        cursor: pointer;
+        border-radius: 12px;
+        border: 1px solid #e9e9e9;
+    }
+
+    .journal-scroll::-webkit-scrollbar-thumb {
+        cursor: pointer;
+        background-color: #e9e9e9;
+        border-radius: 12px;
+        border: 3px solid transparent;
+        background-clip: content-box;
+    }
+
+    .scrollbar-width-hidden {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .scrollbar-width-hidden::-webkit-scrollbar {
+        display: none;
+    }
+
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+
+    .custom-select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background: transparent;
+        background-image: url("data:image/svg+xml;utf8,<svg fill='black' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+        background-repeat: no-repeat;
+        background-position-x: calc(100% - 10px);
+        background-position-y: 50%;
+    }
+
+    [dir="rtl"] .custom-select {
+        background-position-x: calc(100% - (100% - 10px));
+    }
+
+    .label-pending,
+    .label-processing,
+    .label-closed,
+    .label-canceled,
+    .label-info,
+    .label-completed,
+    .label-active {
+        @apply text-[12px] text-white font-semibold py-px px-1.5 max-w-max rounded-full;
+    }
+
+    .label-pending {
+        @apply bg-yellow-500;
+    }
+
+    .label-processing {
+        @apply bg-cyan-600;
+    }
+
+    .label-completed,
+    .label-active {
+        @apply bg-green-600;
+    }
+
+    .label-closed {
+        @apply bg-indigo-600;
+    }
+
+    .label-canceled {
+        @apply bg-rose-600;
+    }
+
+    .label-info {
+        @apply bg-slate-400;
+    }
+
+    .primary-button {
+        @apply flex gap-x-1.5 items-center place-content-center font-semibold rounded-full text-white bg-av-action border border-av-action px-8 py-4 max-w-max cursor-pointer transition-all hover:bg-av-action-dark hover:border-av-action-dark disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    /**
+     * The round add button in the corner of a product card.
+     */
+    .av-card-add {
+        @apply flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-av-action text-white shadow-[0_6px_14px_-6px_rgb(200_16_46/.6)] transition hover:scale-105 hover:bg-av-action-dark disabled:cursor-not-allowed disabled:bg-av-line disabled:text-av-muted disabled:shadow-none disabled:hover:scale-100 max-sm:h-9 max-sm:w-9;
+    }
+
+    /**
+     * A filter on a listing, shown as a pill that opens its options below it.
+     */
+    .av-filter-pill {
+        @apply flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-av-line bg-white px-4 text-sm font-semibold text-av-ink transition hover:border-av-brand;
+    }
+
+    .av-filter-pill.is-active {
+        @apply border-av-brand bg-av-primary-soft text-av-brand;
+    }
+
+    .secondary-button {
+        @apply flex gap-x-1.5 items-center place-content-center font-semibold rounded-full bg-white text-av-brand border border-av-line px-8 py-4 max-w-max cursor-pointer transition-all hover:border-av-brand hover:bg-av-primary-soft;
+    }
+
+    /**
+     * Content written in the editor — a description, a CMS page, an agreement. The base reset flattens
+     * headings, spacing, lists and links, so they revert to the browser's own styles, as in the editor.
+     */
+    .rich-text :where(h1, h2, h3, h4, h5, h6, p, a, pre, code, blockquote, hr, ul, ol, li, dl, dt, dd, table, caption, thead, tbody, tfoot, tr, th, td) {
+        all: revert;
+    }
+
+    .rich-text > :first-child {
+        margin-top: 0;
+    }
+
+    .rich-text > :last-child {
+        margin-bottom: 0;
+    }
+
+    /**
+     * The editor's own rules for what the browser leaves bare, so a table, a rule, a quote and code
+     * look as they did while they were written.
+     */
+    .rich-text table:not([cellpadding]) :is(th, td) {
+        padding: 0.4rem;
+    }
+
+    .rich-text table[border]:not([border="0"]):not([style*="border-width"]) :is(th, td) {
+        border-width: 1px;
+    }
+
+    .rich-text table[border]:not([border="0"]):not([style*="border-style"]) :is(th, td) {
+        border-style: solid;
+    }
+
+    .rich-text table[border]:not([border="0"]):not([style*="border-color"]) :is(th, td) {
+        border-color: #ccc;
+    }
+
+    .rich-text hr {
+        border-color: #ccc;
+        border-style: solid;
+        border-width: 1px 0 0;
+    }
+
+    .rich-text blockquote {
+        border-inline-start: 2px solid #ccc;
+        margin-inline-start: 1.5rem;
+        padding-inline-start: 1rem;
+    }
+
+    .rich-text code {
+        border-radius: 3px;
+        background-color: #e8e8e8;
+        padding: 0.1rem 0.2rem;
+    }
+
+    .rich-text :is(pre, code) {
+        font-size: 0.8125em;
+    }
+
+    .rich-text pre code {
+        font-size: inherit;
+    }
+
+    .shimmer {
+        animation-duration: 2.2s;
+        animation-fill-mode: forwards;
+        animation-iteration-count: infinite;
+        animation-name: skeleton;
+        animation-timing-function: linear;
+        background: linear-gradient(to right, #F6F6F6 8%, #F0F0F0 18%, #F6F6F6 33%);
+        background-size: 1250px 100%;
+    }
+
+    @keyframes skeleton {
+        0%   { background-position: -1250px 0; }
+        100% { background-position:  1250px 0; }
+    }
+
+    @keyframes on-fade {
+        0%   { opacity: 0; }
+        100% { opacity: 1; }
+    }
+
+    .wrapper-404 {
+        position: relative;
+        font-size: 394px;
+        perspective: 4.5em;
+        overflow: clip;
+        place-self: stretch;
+        top: 50%;
+        transform: translateY(-62%);
+    }
+
+    .glow-404,
+    .glow-shadow-404 {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        font-family: 'DM Serif Display';
+        overflow: hidden;
+        letter-spacing: 24px;
+    }
+
+    .glow-404 {
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: #0b35c9;
+    }
+
+    .glow-shadow-404 {
+        color: #E6E7EB;
+        mix-blend-mode: darken;
+        transform: translateY(15.5%) rotateX(243deg) scaleY(-1) translateY(-23%) scaleY(1.35) translateX(7%) skewX(-45deg);
+    }
+
+    canvas[resize] {
+        width: 100%;
+        height: 100vh;
+    }
+
+    .break-word-custom {
+        word-break: break-word;
+    }
+
+    .required::after {
+        content: "*";
+    }
+
+    .skip-to-main-content-link {
+        @apply absolute ltr:left-[-9999px] rtl:right-[-9999px] z-120 p-[1em] bg-black text-white opacity-0;
+    }
+
+    .skip-to-main-content-link:focus {
+        @apply ltr:left-1/2 rtl:right-1/2 ltr:translate-x-1/2 rtl:-translate-x-1/2 opacity-100;
+    }
+}
+
+/**
+ * AquaVault content blocks.
+ *
+ * Plain classes rather than utilities, because the markup that uses them is section content
+ * stored in the database, which the scanner never sees. Editing that content in Appearance
+ * keeps the look as long as these class names are kept.
+ */
+@layer components {
+    .av-hero {
+        @apply relative overflow-hidden rounded-2xl bg-av-brand px-14 py-16 text-white max-md:rounded-xl max-md:px-6 max-md:py-10;
+        background-image: radial-gradient(120% 140% at 100% 0%, rgba(200, 16, 46, .35) 0%, rgba(200, 16, 46, 0) 55%), linear-gradient(135deg, #141f6e 0%, #1b2a8f 55%, #14123a 100%);
+    }
+
+    .av-hero-eyebrow {
+        @apply mb-4 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[.12em];
+    }
+
+    .av-hero-title {
+        @apply max-w-[640px] text-5xl font-extrabold leading-[1.05] tracking-tight max-md:text-3xl;
+    }
+
+    .av-hero-text {
+        @apply mt-4 max-w-[560px] text-lg text-white/85 max-md:text-base;
+    }
+
+    .av-hero-actions {
+        @apply mt-8 flex flex-wrap gap-3;
+    }
+
+    .av-hero-button {
+        @apply inline-flex items-center rounded-[10px] bg-white px-6 py-3 font-semibold text-av-primary-dark transition hover:bg-av-primary-soft;
+    }
+
+    .av-hero-button-ghost {
+        @apply inline-flex items-center rounded-[10px] border border-white/60 px-6 py-3 font-semibold text-white transition hover:bg-white/10;
+    }
+
+    .av-footer {
+        background:
+            radial-gradient(1200px 420px at 85% -10%, rgb(42 63 184 / .9) 0%, transparent 60%),
+            linear-gradient(180deg, var(--color-av-brand) 0%, #101a63 100%);
+    }
+
+    .av-footer-heading {
+        @apply mb-4 flex items-center justify-between text-[13px] font-extrabold uppercase tracking-[.1em] text-[#9fc0ff];
+    }
+
+    .av-footer-column {
+        @apply max-lg:border-b max-lg:border-white/15;
+    }
+
+    .av-footer-column > summary {
+        @apply cursor-pointer list-none max-lg:mb-0 max-lg:py-4 max-lg:text-[15px] max-lg:tracking-normal max-lg:text-white max-lg:normal-case lg:pointer-events-none;
+    }
+
+    .av-footer-column > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    @media (width >= 64rem) {
+        .av-footer-column::details-content {
+            content-visibility: visible;
+            display: contents;
+        }
+    }
+
+    .av-account-link {
+        @apply flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[15px] font-semibold text-av-ink transition hover:bg-av-surface-2 hover:text-av-primary;
+    }
+
+    .av-account-link.is-active {
+        @apply bg-av-primary-soft text-av-primary;
+    }
+
+    .av-account-link-icon {
+        @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-av-surface-3 text-xl text-av-muted transition;
+    }
+
+    .av-account-link:hover .av-account-link-icon {
+        @apply text-av-primary;
+    }
+
+    .av-account-link.is-active .av-account-link-icon {
+        @apply bg-av-primary text-white;
+    }
+
+    .av-account-card {
+        @apply rounded-[20px] border border-av-line bg-white p-6 max-sm:p-4;
+    }
+
+    .av-account-crumbs > div {
+        @apply mt-6 max-md:hidden;
+    }
+
+    .av-account-crumbs a,
+    .av-account-crumbs p {
+        @apply text-sm text-av-muted;
+    }
+
+    .av-account-crumbs a:hover {
+        @apply text-av-primary;
+    }
+
+    .av-buy-bar {
+        @apply fixed inset-x-0 bottom-0 z-20 flex translate-y-full items-center gap-3 border-t border-av-line bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] opacity-0 shadow-[0_-6px_20px_-12px_rgb(20_18_58/.25)] backdrop-blur-sm transition duration-300 motion-reduce:transition-none;
+    }
+
+    .av-buy-bar.is-visible {
+        @apply translate-y-0 opacity-100;
+    }
+
+    .av-has-buy-bar {
+        @apply max-md:pb-20;
+    }
+
+    .av-compact-header {
+        @apply fixed inset-x-0 top-0 z-30 -translate-y-full border-b border-av-line bg-white/95 opacity-0 shadow-[0_6px_20px_-12px_rgb(20_18_58/.25)] backdrop-blur-sm transition duration-300 motion-reduce:transition-none;
+    }
+
+    .av-compact-header.is-visible {
+        @apply translate-y-0 opacity-100;
+    }
+
+    .av-hero-water {
+        background-color: var(--color-av-brand);
+        background-image:
+            radial-gradient(1200px 500px at 80% 10%, #2b46c8 0%, transparent 60%),
+            linear-gradient(180deg, var(--color-av-brand) 0%, #101a63 100%);
+    }
+
+    .av-hero-porthole {
+        @apply relative aspect-square overflow-hidden rounded-full border-[10px] border-white/10 bg-av-brand-ink shadow-[inset_0_0_0_2px_rgb(255_255_255/.18)] max-md:border-[6px];
+    }
+
+    .av-hero-bubble {
+        @apply absolute z-[1] flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-[13px] font-semibold text-av-ink shadow-[0_14px_30px_-12px_rgb(0_0_0/.45)];
+    }
+
+    .av-section-title {
+        @apply text-[28px] font-extrabold tracking-tight text-av-ink max-md:text-2xl max-sm:text-xl;
+    }
+
+    /**
+     * Storefront forms: the account, cart and checkout fields share one control style.
+     */
+    .av-form label:not(:has(input)) {
+        @apply mb-1.5 text-sm font-semibold text-av-ink;
+    }
+
+    /**
+     * Checkout steps and summary: each step is a white card with the theme's headings.
+     */
+    .av-checkout-steps > div {
+        @apply mb-5! mt-0! overflow-visible rounded-2xl! border! border-av-line! bg-white! px-6 py-2 max-md:mb-0! max-md:px-4;
+    }
+
+    .av-checkout-steps [class*="max-md:border-t-0"] {
+        @apply max-md:border-0! max-md:px-0!;
+    }
+
+    .av-checkout-steps h2,
+    .av-checkout-summary h1 {
+        @apply text-xl! font-extrabold! text-av-ink;
+    }
+
+    .av-checkout-steps .text-navyBlue,
+    .av-checkout-summary .text-navyBlue {
+        @apply font-semibold! text-av-ink!;
+    }
+
+    .av-checkout-summary .mt-10 {
+        @apply mt-5;
+    }
+
+    .av-form :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), select, textarea) {
+        @apply rounded-[10px] border-av-line bg-white px-4 py-3 text-[15px] text-av-ink placeholder:text-av-muted/70 hover:border-av-muted focus:border-av-primary focus:outline-none focus:ring-4 focus:ring-av-primary/10;
+    }
+}
+
+/**
+ * The account pages are Shop's own views, styled with its utility classes. These rules sit
+ * outside the cascade layers so that they win over those utilities on the account pages only.
+ */
+.av-account-body > .flex-auto:not(.av-account-overview) {
+    @apply mx-0 min-w-0 rounded-[20px] border border-av-line bg-white p-8 max-md:p-5;
+}
+
+.av-account-body > .flex-auto h2.text-2xl {
+    @apply text-[26px] font-extrabold tracking-tight text-av-ink max-md:text-xl;
+}
+
+.av-account-body .border-zinc-200 {
+    @apply border-av-line;
+}
+
+.av-account-body .text-zinc-500 {
+    @apply text-av-muted;
+}
+
+.av-account-body .bg-zinc-100,
+.av-account-body .bg-gray-100 {
+    @apply bg-av-surface-2;
+}

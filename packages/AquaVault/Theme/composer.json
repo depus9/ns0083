@@ -1,0 +1,25 @@
+{
+    "name": "aquavault/theme",
+    "license": "MIT",
+    "description": "AquaVault storefront theme",
+    "authors": [
+        {
+            "name": "AquaVault"
+        }
+    ],
+    "require": {},
+    "autoload": {
+        "psr-4": {
+            "AquaVault\\Theme\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AquaVault\\Theme\\Providers\\AquaVaultServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}

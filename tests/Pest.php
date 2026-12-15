@@ -1,5 +1,6 @@
 <?php
 
+use AquaVault\Theme\Tests\AquaVaultTestCase;
 use Illuminate\Support\Facades\Storage;
 use Pest\Repositories\DatasetsRepository;
 use Webkul\Admin\Tests\AdminTestCase;
@@ -41,6 +42,7 @@ ini_set('memory_limit', '1024M');
 |
 */
 
+uses(AquaVaultTestCase::class)->in('../packages/AquaVault/Theme/tests');
 uses(AdminTestCase::class)->in('../packages/Webkul/Admin/tests');
 uses(CategoryTestCase::class)->in('../packages/Webkul/Category/tests');
 uses(CheckoutTestCase::class)->in('../packages/Webkul/Checkout/tests');

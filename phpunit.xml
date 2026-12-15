@@ -11,6 +11,11 @@
             <directory suffix="Test.php">tests/Unit</directory>
         </testsuite>
 
+        <!-- AquaVault theme package testsuites. -->
+        <testsuite name="AquaVault Feature Test">
+            <directory suffix="Test.php">packages/AquaVault/Theme/tests/Feature</directory>
+        </testsuite>
+
         <!-- Admin package testsuites. -->
         <testsuite name="Admin Feature Test">
             <directory suffix="Test.php">packages/Webkul/Admin/tests/Feature</directory>
