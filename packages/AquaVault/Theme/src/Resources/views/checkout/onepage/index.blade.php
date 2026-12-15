@@ -99,7 +99,7 @@
                             <template v-else>
                                 <x-shop::button
                                     type="button"
-                                    class="primary-button h-12 w-full max-w-none py-0 text-base font-bold"
+                                    class="primary-button av-action-button h-12 w-full max-w-none py-0 text-base font-bold"
                                     :title="trans('shop::app.checkout.onepage.summary.place-order')"
                                     ::disabled="isPlacingOrder"
                                     ::loading="isPlacingOrder"

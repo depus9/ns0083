@@ -57,7 +57,7 @@
 
         <!-- Newsletter -->
         @if (core()->getConfigData('customer.settings.newsletter.subscription'))
-            <div class="flex items-center justify-between gap-8 border-b border-white/15 py-11 max-1060:flex-col max-1060:items-start max-md:py-8">
+            <div class="flex items-center justify-between gap-8 av-grad-border-light border-b border-white/15 py-11 max-1060:flex-col max-1060:items-start max-md:py-8">
                 <div class="grid gap-1.5">
                     <h2 class="text-2xl font-extrabold tracking-tight max-md:text-xl">
                         @lang('aquavault::app.footer.newsletter-title')
@@ -251,7 +251,7 @@
         </div>
 
         <!-- Bottom Bar -->
-        <div class="flex items-center justify-between gap-4 border-t border-white/15 py-5 max-md:flex-col-reverse max-md:text-center">
+        <div class="flex items-center justify-between gap-4 av-grad-border-light border-t border-white/15 py-5 max-md:flex-col-reverse max-md:text-center">
             {!! view_render_event('bagisto.shop.layout.footer.footer_text.before') !!}
 
             <p class="text-xs text-white/70">

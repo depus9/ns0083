@@ -91,7 +91,7 @@
         </ul>
 
         <!-- Sign Out -->
-        <div class="mt-2 border-t border-av-line pt-2">
+        <div class="av-grad-border mt-2 border-t border-av-line pt-2">
             <x-shop::form
                 method="DELETE"
                 action="{{ route('shop.customer.session.destroy') }}"

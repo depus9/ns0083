@@ -100,12 +100,12 @@
             </div>
 
             <!-- Product Information Section -->
-            <div class="flex flex-1 flex-col p-4 max-sm:p-3">
+            <div class="av-glow flex flex-1 flex-col p-4 max-sm:p-3">
                 <p
                     class="mb-1 truncate text-[11px] font-bold uppercase tracking-[.08em] text-av-primary"
                     v-if="product.facts?.category"
                 >
-                    @{{ product.facts.category }}
+                    <span class="av-grad-text">@{{ product.facts.category }}</span>
                 </p>
 
                 {!! view_render_event('bagisto.shop.components.products.card.name.before') !!}
@@ -126,7 +126,7 @@
                     v-if="product.facts?.chips?.length"
                 >
                     <li
-                        class="rounded-full bg-av-surface-3 px-2 py-0.5 text-[11px] font-semibold text-av-muted"
+                        class="av-badge"
                         v-for="chip in product.facts.chips"
                     >
                         @{{ chip }}
@@ -196,19 +196,27 @@
                     @if (core()->getConfigData('sales.checkout.shopping_cart.cart_page'))
                         {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.before') !!}
 
-                        <button
-                            type="button"
-                            class="av-card-add"
-                            :class="{ 'animate-pulse': isAddingToCart }"
-                            :aria-label="'@lang('aquavault::app.products.card.add-to-cart-named')'.replace(':name', product.name)"
-                            :disabled="! product.is_saleable || isAddingToCart"
-                            @click="addToCart()"
-                        >
+                        <div class="av-card-add-wrap">
+                            <button
+                                type="button"
+                                class="av-card-add"
+                                :class="{ 'animate-pulse': isAddingToCart }"
+                                :aria-label="'@lang('aquavault::app.products.card.add-to-cart-named')'.replace(':name', product.name)"
+                                :disabled="! product.is_saleable || isAddingToCart"
+                                @click="addToCart()"
+                            >
+                                <span
+                                    class="icon-plus text-2xl"
+                                    role="presentation"
+                                ></span>
+                            </button>
+
                             <span
-                                class="icon-plus text-2xl"
-                                role="presentation"
+                                class="av-card-add-tip"
+                                aria-hidden="true"
+                                v-text="product.is_saleable ? '@lang('aquavault::app.products.card.add-to-cart')' : '@lang('aquavault::app.products.card.out-of-stock')'"
                             ></span>
-                        </button>
+                        </div>
 
                         {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.after') !!}
                     @endif
@@ -343,7 +351,7 @@
                     {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.before') !!}
 
                     <x-shop::button
-                        class="primary-button whitespace-nowrap px-8 py-2.5"
+                        class="primary-button av-action-button whitespace-nowrap px-8 py-2.5"
                         :title="trans('shop::app.components.products.card.add-to-cart')"
                         ::loading="isAddingToCart"
                         ::disabled="! product.is_saleable || isAddingToCart"

@@ -25,7 +25,9 @@
         >
             <div class="flex items-end justify-between gap-4">
                 <h2 class="av-section-title">
-                    @{{ title || defaultTitle }}
+                    @{{ titleWords.lead }}
+
+                    <span class="av-grad-text av-grad-text-sweep">@{{ titleWords.last }}</span>
                 </h2>
 
                 <div
@@ -52,10 +54,10 @@
 
             <div
                 ref="swiperContainer"
-                class="scrollbar-hide mt-6 flex gap-4 overflow-auto scroll-smooth max-md:mt-4 max-md:gap-3"
+                class="av-glow-cycle scrollbar-hide mt-6 flex gap-4 overflow-auto scroll-smooth max-md:mt-4 max-md:gap-3"
             >
                 <a
-                    class="group grid min-w-44 max-w-44 content-start gap-3 rounded-2xl border border-av-line bg-white p-3 transition hover:border-av-primary hover:shadow-[0_12px_30px_-12px_rgba(20,18,58,.25)] max-sm:min-w-36 max-sm:max-w-36"
+                    class="av-glow group grid min-w-44 max-w-44 content-start gap-3 rounded-2xl border border-av-line p-3 transition hover:border-av-primary hover:shadow-[0_12px_30px_-12px_rgba(20,18,58,.25)] max-sm:min-w-36 max-sm:max-w-36"
                     :href="category.slug"
                     :aria-label="category.name"
                     v-for="category in categories"
@@ -118,6 +120,20 @@
 
                     defaultTitle: @json(trans('aquavault::app.categories.carousel.title')),
                 };
+            },
+
+            computed: {
+                /**
+                 * The title split before its last word, which is drawn in the brand gradient.
+                 */
+                titleWords() {
+                    const words = (this.title || this.defaultTitle).trim().split(/\s+/);
+
+                    return {
+                        last: words.pop(),
+                        lead: words.join(' '),
+                    };
+                },
             },
 
             mounted() {

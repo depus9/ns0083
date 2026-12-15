@@ -57,15 +57,15 @@
         </div>
 
         <!-- Stats -->
-        <ul class="mt-6 grid grid-cols-3 gap-4 max-sm:gap-2.5">
+        <ul class="av-glow-cycle mt-6 grid grid-cols-3 gap-4 max-sm:gap-2.5">
             @foreach ($stats as $stat)
                 <li>
                     <a
                         href="{{ $stat['url'] }}"
-                        class="group flex h-full items-center gap-4 rounded-[20px] border border-av-line bg-white p-5 transition hover:border-av-primary/40 hover:shadow-[0_10px_24px_-16px_rgb(11_53_201/.5)] max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:p-3.5"
+                        class="av-glow group flex h-full items-center gap-4 rounded-[20px] border border-av-line p-5 transition hover:border-av-primary/40 hover:shadow-[0_10px_24px_-16px_rgb(11_53_201/.5)] max-sm:flex-col max-sm:items-start max-sm:gap-2 max-sm:p-3.5"
                     >
                         <span
-                            class="{{ $stat['icon'] }} flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-av-primary-soft text-2xl text-av-primary max-sm:h-10 max-sm:w-10 max-sm:text-xl"
+                            class="{{ $stat['icon'] }} av-icon-tile h-12 w-12 text-2xl max-sm:h-10 max-sm:w-10 max-sm:text-xl"
                             role="presentation"
                         ></span>
 

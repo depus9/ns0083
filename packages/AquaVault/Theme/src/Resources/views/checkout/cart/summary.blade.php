@@ -303,7 +303,7 @@
             <!-- Cart Grand Total -->
             {!! view_render_event('bagisto.shop.checkout.cart.summary.grand_total.before') !!}
 
-            <div class="flex items-baseline justify-between border-t border-av-line pt-4 text-right">
+            <div class="flex items-baseline justify-between av-grad-border border-t border-av-line pt-4 text-right">
                 <p class="text-lg font-extrabold">
                     @lang('shop::app.checkout.cart.summary.grand-total')
                 </p>
@@ -319,7 +319,7 @@
 
             <a
                 href="{{ route('shop.checkout.onepage.index') }}"
-                class="primary-button mt-2 h-12 w-full max-w-none py-0 text-base font-bold"
+                class="primary-button av-action-button mt-2 h-12 w-full max-w-none py-0 text-base font-bold"
             >
                 @lang('shop::app.checkout.cart.summary.proceed-to-checkout')
             </a>
