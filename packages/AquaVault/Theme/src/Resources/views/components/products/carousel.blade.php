@@ -23,13 +23,15 @@
         >
             <div class="flex items-end justify-between gap-4">
                 <h2 class="av-section-title">
-                    @{{ title }}
+                    @{{ titleWords.lead }}
+
+                    <span class="av-grad-text av-grad-text-sweep">@{{ titleWords.last }}</span>
                 </h2>
 
                 <div class="flex items-center gap-3">
                     <a
                         :href="navigationLink"
-                        class="flex items-center gap-1 text-sm font-semibold text-av-primary hover:underline"
+                        class="av-badge px-3.5 py-1.5 text-sm transition hover:bg-av-brand hover:text-white"
                         v-if="navigationLink"
                     >
                         @lang('shop::app.components.products.carousel.view-all')
@@ -97,6 +99,20 @@
 
                     offset: 270,
                 };
+            },
+
+            computed: {
+                /**
+                 * The title split before its last word, which is drawn in the brand gradient.
+                 */
+                titleWords() {
+                    const words = (this.title ?? '').trim().split(/\s+/);
+
+                    return {
+                        last: words.pop(),
+                        lead: words.join(' '),
+                    };
+                },
             },
 
             mounted() {

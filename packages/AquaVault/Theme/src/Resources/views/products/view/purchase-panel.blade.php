@@ -24,7 +24,7 @@
         @if ($primaryCategory)
             <a
                 href="{{ $primaryCategory->url }}"
-                class="mb-2 inline-block text-xs font-bold uppercase tracking-[.1em] text-av-primary hover:underline"
+                class="av-badge mb-3 px-3 py-1 text-xs font-bold uppercase tracking-[.1em] transition hover:bg-av-brand hover:text-white"
                 v-pre
             >
                 {{ $primaryCategory->name }}
@@ -97,7 +97,7 @@
             <!-- Price And Stock Pills -->
             <div class="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold">
                 @if (\Webkul\Tax\Facades\Tax::isInclusiveTaxProductPrices())
-                    <span class="rounded-full bg-av-surface-3 px-3 py-1.5 text-av-ink">
+                    <span class="av-badge px-3 py-1.5 text-xs font-bold">
                         @lang('aquavault::app.products.view.price-includes-gst')
                     </span>
                 @endif
@@ -157,7 +157,7 @@
         @if ($careFacts->isNotEmpty())
             <dl
                 @class([
-                    'mt-6 grid gap-px overflow-hidden rounded-2xl border border-av-line bg-av-line',
+                    'av-glow-cycle mt-6 grid gap-px overflow-hidden rounded-2xl border border-av-line bg-av-line',
                     'grid-cols-1' => $careFacts->count() === 1,
                     'grid-cols-2' => $careFacts->count() === 2,
                     'grid-cols-3' => $careFacts->count() === 3,
@@ -166,7 +166,7 @@
                 aria-label="@lang('aquavault::app.products.view.care-summary')"
             >
                 @foreach ($careFacts as $fact)
-                    <div class="bg-white px-4 py-3">
+                    <div class="av-glow px-4 py-3">
                         <dt class="text-[11px] font-bold uppercase tracking-[.08em] text-av-muted">
                             {{ $fact['label'] }}
                         </dt>
@@ -302,8 +302,8 @@
 
         <!-- Featured Pick -->
         @if ($product->featured && $primaryCategory)
-            <div class="mt-5 flex items-center gap-3 rounded-2xl bg-av-primary-soft px-5 py-4 text-[15px] text-av-ink">
-                <span class="icon-star-fill flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-xl text-av-amber"></span>
+            <div class="av-grad-deep mt-5 flex items-center gap-3 rounded-2xl px-5 py-4 text-[15px] text-white/85 [&_.font-bold]:text-white">
+                <span class="icon-star-fill flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-xl text-av-amber"></span>
 
                 <p v-pre>
                     <span class="font-bold">@lang('aquavault::app.products.view.featured-title')</span>

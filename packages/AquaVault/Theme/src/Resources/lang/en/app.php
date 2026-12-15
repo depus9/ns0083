@@ -115,6 +115,7 @@ return [
 
     'products' => [
         'card' => [
+            'add-to-cart' => 'Add to cart',
             'add-to-cart-named' => 'Add :name to cart',
             'care' => 'Care',
             'in-stock' => 'In stock',

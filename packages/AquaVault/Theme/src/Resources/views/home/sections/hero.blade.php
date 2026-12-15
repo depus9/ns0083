@@ -59,6 +59,8 @@
         ></div>
     @endif
 
+    <v-av-hero-water></v-av-hero-water>
+
     <div class="container relative grid items-center gap-12 pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] max-lg:gap-10 max-md:pt-10 {{ $shortcutCategories->isNotEmpty() ? 'pb-36 max-md:pb-32' : 'pb-28 max-md:pb-20' }}">
         <!-- Text -->
         <div>
@@ -212,6 +214,295 @@
 @pushOnce('scripts')
     <script
         type="text/x-template"
+        id="v-av-hero-water-template"
+    >
+        <div
+            class="av-hero-water-fx"
+            aria-hidden="true"
+        >
+            <div class="av-hero-water-caustics"></div>
+
+            <canvas
+                class="absolute inset-0 h-full w-full blur-[1.5px]"
+                ref="canvas"
+            ></canvas>
+        </div>
+    </script>
+
+    <script type="module">
+        app.component('v-av-hero-water', {
+            template: '#v-av-hero-water-template',
+
+            created() {
+                this.cellSize = 3;
+
+                this.damping = 0.982;
+
+                this.frame = null;
+
+                this.ambientTimer = null;
+
+                this.isVisible = true;
+
+                this.lastPoint = null;
+            },
+
+            mounted() {
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+
+                this.host = this.$el.parentElement;
+
+                this.context = this.$refs.canvas.getContext('2d');
+
+                this.resize();
+
+                this.resizeObserver = new ResizeObserver(() => this.resize());
+
+                this.resizeObserver.observe(this.host);
+
+                this.visibilityObserver = new IntersectionObserver(([entry]) => {
+                    this.isVisible = entry.isIntersecting;
+                });
+
+                this.visibilityObserver.observe(this.host);
+
+                this.host.addEventListener('pointermove', this.onPointerMove, { passive: true });
+
+                this.host.addEventListener('pointerdown', this.onPointerDown, { passive: true });
+
+                this.host.addEventListener('pointerleave', this.onPointerLeave, { passive: true });
+
+                this.ambientTimer = setInterval(this.dropAmbient, 2600);
+            },
+
+            beforeUnmount() {
+                clearInterval(this.ambientTimer);
+
+                cancelAnimationFrame(this.frame);
+
+                this.resizeObserver?.disconnect();
+
+                this.visibilityObserver?.disconnect();
+
+                this.host?.removeEventListener('pointermove', this.onPointerMove);
+
+                this.host?.removeEventListener('pointerdown', this.onPointerDown);
+
+                this.host?.removeEventListener('pointerleave', this.onPointerLeave);
+            },
+
+            methods: {
+                /**
+                 * Size the water grid to the hero, one cell per few pixels; the canvas is stretched smoothly over it.
+                 */
+                resize() {
+                    const { width, height } = this.host.getBoundingClientRect();
+
+                    this.columns = Math.max(Math.ceil(width / this.cellSize), 3);
+
+                    this.rows = Math.max(Math.ceil(height / this.cellSize), 3);
+
+                    this.current = new Float32Array(this.columns * this.rows);
+
+                    this.previous = new Float32Array(this.columns * this.rows);
+
+                    this.$refs.canvas.width = this.columns;
+
+                    this.$refs.canvas.height = this.rows;
+
+                    this.image = this.context.createImageData(this.columns, this.rows);
+                },
+
+                /**
+                 * Turn a pointer event into a grid position.
+                 */
+                gridPoint(event) {
+                    const rect = this.host.getBoundingClientRect();
+
+                    return {
+                        x: (event.clientX - rect.left) / this.cellSize,
+                        y: (event.clientY - rect.top) / this.cellSize,
+                    };
+                },
+
+                /**
+                 * Disturb the water along the pointer's path, so a fast stroke leaves a continuous wake.
+                 */
+                onPointerMove(event) {
+                    const point = this.gridPoint(event);
+
+                    const from = this.lastPoint ?? point;
+
+                    const steps = Math.min(Math.ceil(Math.hypot(point.x - from.x, point.y - from.y) / 2), 12);
+
+                    for (let step = 1; step <= steps; step++) {
+                        this.drop(
+                            from.x + (point.x - from.x) * (step / steps),
+                            from.y + (point.y - from.y) * (step / steps),
+                            4,
+                            45 / steps,
+                        );
+                    }
+
+                    this.lastPoint = point;
+                },
+
+                /**
+                 * Drop a heavier splash where the hero is clicked or tapped.
+                 */
+                onPointerDown(event) {
+                    const point = this.gridPoint(event);
+
+                    this.drop(point.x, point.y, 8, 320);
+                },
+
+                /**
+                 * Forget the pointer's last position once it leaves the hero.
+                 */
+                onPointerLeave() {
+                    this.lastPoint = null;
+                },
+
+                /**
+                 * Let a gentle drop fall somewhere on its own while the hero is on screen.
+                 */
+                dropAmbient() {
+                    if (
+                        ! this.isVisible
+                        || document.hidden
+                    ) {
+                        return;
+                    }
+
+                    this.drop(Math.random() * this.columns, Math.random() * this.rows * 0.85, 6, 160);
+                },
+
+                /**
+                 * Press a smooth dent into the water at a grid position.
+                 */
+                drop(x, y, radius, strength) {
+                    const left = Math.max(Math.floor(x - radius), 1);
+
+                    const right = Math.min(Math.ceil(x + radius), this.columns - 2);
+
+                    const top = Math.max(Math.floor(y - radius), 1);
+
+                    const bottom = Math.min(Math.ceil(y + radius), this.rows - 2);
+
+                    for (let row = top; row <= bottom; row++) {
+                        for (let column = left; column <= right; column++) {
+                            const distance = Math.hypot(column - x, row - y);
+
+                            if (distance < radius) {
+                                this.current[row * this.columns + column] -= strength * (0.5 + 0.5 * Math.cos(Math.PI * distance / radius)) / radius;
+                            }
+                        }
+                    }
+
+                    this.requestFrame();
+                },
+
+                /**
+                 * Schedule one frame, unless one is already waiting.
+                 */
+                requestFrame() {
+                    if (! this.frame) {
+                        this.frame = requestAnimationFrame(this.tick);
+                    }
+                },
+
+                /**
+                 * Advance the waves one step and draw them, carrying on only while the water still moves.
+                 */
+                tick() {
+                    this.frame = null;
+
+                    const energy = this.step();
+
+                    this.render();
+
+                    if (energy > 0.02) {
+                        this.requestFrame();
+                    } else {
+                        this.context.clearRect(0, 0, this.columns, this.rows);
+                    }
+                },
+
+                /**
+                 * Spread each cell's height to its neighbours and let it settle, returning the largest height left.
+                 */
+                step() {
+                    const columns = this.columns;
+
+                    const current = this.current;
+
+                    const previous = this.previous;
+
+                    let energy = 0;
+
+                    for (let row = 1; row < this.rows - 1; row++) {
+                        for (let column = 1; column < columns - 1; column++) {
+                            const index = row * columns + column;
+
+                            const height = ((current[index - 1] + current[index + 1] + current[index - columns] + current[index + columns]) / 2 - previous[index]) * this.damping;
+
+                            previous[index] = height;
+
+                            energy = Math.max(energy, Math.abs(height));
+                        }
+                    }
+
+                    this.current = previous;
+
+                    this.previous = current;
+
+                    return energy;
+                },
+
+                /**
+                 * Light the surface from the top left: slopes facing the light shine, slopes facing away darken.
+                 */
+                render() {
+                    const columns = this.columns;
+
+                    const heights = this.current;
+
+                    const pixels = this.image.data;
+
+                    pixels.fill(0);
+
+                    for (let row = 1; row < this.rows - 1; row++) {
+                        for (let column = 1; column < columns - 1; column++) {
+                            const index = row * columns + column;
+
+                            const slope = (heights[index - 1] - heights[index + 1]) * 0.55 + (heights[index - columns] - heights[index + columns]) * 0.85;
+
+                            const offset = index * 4;
+
+                            if (slope > 0) {
+                                pixels[offset] = 228;
+                                pixels[offset + 1] = 238;
+                                pixels[offset + 2] = 255;
+                                pixels[offset + 3] = Math.min(slope * slope * 0.9 + slope * 4, 130);
+                            } else {
+                                pixels[offset] = 4;
+                                pixels[offset + 1] = 10;
+                                pixels[offset + 2] = 48;
+                                pixels[offset + 3] = Math.min(-slope * 4.5, 80);
+                            }
+                        }
+                    }
+
+                    this.context.putImageData(this.image, 0, 0);
+                },
+            },
+        });
+    </script>
+
+    <script
+        type="text/x-template"
         id="v-av-hero-slider-template"
     >
         <div
@@ -262,7 +553,7 @@
                     :key="'badge-' + currentIndex"
                     v-if="current.badge"
                 >
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-av-primary-soft text-xl text-av-primary">
+                    <span class="av-icon-tile h-9 w-9 rounded-[10px] text-xl">
                         <span
                             class="icon-star-fill"
                             role="presentation"

@@ -3,11 +3,11 @@
         @lang('aquavault::app.products.view.delivery.title')
     </h2>
 
-    <div class="mt-3 overflow-hidden rounded-2xl border border-av-line bg-white">
+    <div class="av-grad-soft mt-3 overflow-hidden rounded-2xl border border-av-line bg-white">
         <ul class="divide-y divide-av-line">
             @foreach (['delivery' => 'icon-truck', 'dispatch' => 'icon-calendar', 'guarantee' => 'icon-support'] as $item => $icon)
                 <li class="flex items-start gap-3.5 px-4 py-3.5">
-                    <span class="{{ $icon }} flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-av-primary-soft text-xl text-av-primary"></span>
+                    <span class="{{ $icon }} av-icon-tile h-10 w-10 rounded-full text-xl"></span>
 
                     <div>
                         <p class="text-[15px] font-bold text-av-ink">

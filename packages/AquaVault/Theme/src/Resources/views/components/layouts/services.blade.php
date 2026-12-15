@@ -20,18 +20,18 @@
     @continue (empty($section->options['services']))
 
     <div
-        class="container {{ $placement === 'hero' ? 'mt-8 max-md:mt-6' : 'mt-16 max-md:mt-10' }}"
+        class="av-rings container {{ $placement === 'hero' ? 'mt-8 max-md:mt-6' : 'mt-16 max-md:mt-10' }}"
         v-pre
         @if ($sectionRepository->isPreviewing())
             data-section-id="{{ $section->id }}"
             data-section-name="{{ $section->name }}"
         @endif
     >
-        <div class="grid grid-cols-4 gap-px overflow-hidden rounded-[20px] border border-av-line bg-av-line max-lg:grid-cols-2">
+        <div class="av-glow-cycle grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:gap-2.5">
             @foreach ($section->options['services'] as $service)
-                <div class="flex items-center gap-4 bg-white px-6 py-5 max-md:px-4 max-md:py-4 max-sm:flex-col max-sm:items-start max-sm:gap-2.5">
+                <div class="av-glow flex items-center gap-4 rounded-[18px] border border-av-line px-6 py-5 max-md:px-4 max-md:py-4 max-sm:flex-col max-sm:items-start max-sm:gap-2.5">
                     <span
-                        class="{{ $service['service_icon'] }} flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-av-primary-soft text-2xl text-av-primary"
+                        class="{{ $service['service_icon'] }} av-icon-tile h-11 w-11 text-2xl"
                         role="presentation"
                     >
                     </span>
