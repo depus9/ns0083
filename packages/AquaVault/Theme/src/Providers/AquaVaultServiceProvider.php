@@ -5,7 +5,9 @@ namespace AquaVault\Theme\Providers;
 use AquaVault\Theme\Carriers\FreeAboveThreshold;
 use AquaVault\Theme\Http\Middleware\AttachProductFacts;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Theme\ViewRenderEventManager;
 
 class AquaVaultServiceProvider extends ServiceProvider
 {
@@ -28,7 +30,21 @@ class AquaVaultServiceProvider extends ServiceProvider
 
         $this->registerFreeDeliveryThreshold();
 
+        $this->registerAdminWhiteLabel();
+
         $this->app->booted(fn () => $this->app->make(Router::class)->pushMiddlewareToGroup('shop', AttachProductFacts::class));
+    }
+
+    /**
+     * Hide Bagisto's "Powered by" credit and the Help & Resources menu item on every admin page.
+     */
+    protected function registerAdminWhiteLabel(): void
+    {
+        foreach (['bagisto.admin.layout.head', 'bagisto.admin.layout.head.after'] as $event) {
+            Event::listen($event, static function (ViewRenderEventManager $viewRenderEventManager) {
+                $viewRenderEventManager->addTemplate('aquavault::admin.white-label');
+            });
+        }
     }
 
     /**
