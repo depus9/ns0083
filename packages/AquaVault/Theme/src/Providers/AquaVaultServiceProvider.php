@@ -3,10 +3,12 @@
 namespace AquaVault\Theme\Providers;
 
 use AquaVault\Theme\Carriers\FreeAboveThreshold;
+use AquaVault\Theme\DataGrids\Admin\CategoryDataGrid;
 use AquaVault\Theme\Http\Middleware\AttachProductFacts;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Admin\DataGrids\Catalog\CategoryDataGrid as BaseCategoryDataGrid;
 use Webkul\Theme\ViewRenderEventManager;
 
 class AquaVaultServiceProvider extends ServiceProvider
@@ -17,6 +19,8 @@ class AquaVaultServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../Config/system.php', 'core');
+
+        $this->app->bind(BaseCategoryDataGrid::class, CategoryDataGrid::class);
     }
 
     /**
