@@ -30,6 +30,12 @@ return [
     ],
 
     'admin' => [
+        'categories' => [
+            'datagrid' => [
+                'image' => 'Image',
+            ],
+        ],
+
         'free-delivery' => [
             'free-above' => 'Free delivery from (order subtotal)',
             'free-above-info' => 'Free Shipping is offered once the cart subtotal reaches this amount, and the cart shows how far a customer has to go. Leave empty to offer it on every order.',
