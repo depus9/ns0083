@@ -442,3 +442,41 @@ it('should refund the payment when the order lookup fails after capture', functi
 
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0);
 });
+
+it('should warn staff about a capture status afterpay has not documented', function () {
+    Log::spy();
+
+    Http::fake(['*' => Http::response(['id' => '100101', 'status' => 'PENDING'])]);
+
+    $cart = $this->createCartWithItems('afterpay');
+
+    seedAfterpayCheckout($cart);
+
+    visitAfterpayConfirm($this, $cart)
+        ->assertRedirect(route('shop.checkout.cart.index'))
+        ->assertSessionHas('error', trans('afterpay::app.response.payment-failed'));
+
+    Log::shouldHaveReceived('warning')->once()->withArgs(fn ($message, $context) => $message === 'afterpay.unexpected_capture_status'
+        && $context['status'] === 'PENDING'
+        && $context['afterpay_token'] === 'tok_1'
+        && $context['cart_id'] === $cart->id);
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0);
+});
+
+it('should place an order for a guest cart', function () {
+    fakeAfterpayCapture();
+
+    $cart = $this->createCartWithItems('afterpay', ['is_guest' => true, 'customer_id' => null]);
+
+    seedAfterpayCheckout($cart);
+
+    $this->get(route('afterpay.confirm', ['orderToken' => 'tok_1', 'status' => 'SUCCESS']))
+        ->assertRedirect(route('shop.checkout.onepage.success'));
+
+    $order = Order::query()->where('cart_id', $cart->id)->firstOrFail();
+
+    expect($order->status)->toBe('processing')
+        ->and($order->is_guest)->toBeTruthy()
+        ->and($order->invoices)->toHaveCount(1);
+});

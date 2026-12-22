@@ -266,6 +266,12 @@ class AfterpayController extends Controller
         }
 
         if ($status !== 'APPROVED') {
+            Log::warning('afterpay.unexpected_capture_status', [
+                'afterpay_token' => $token,
+                'cart_id' => $cartId,
+                'status' => $status,
+            ]);
+
             return 'payment-failed';
         }
 
