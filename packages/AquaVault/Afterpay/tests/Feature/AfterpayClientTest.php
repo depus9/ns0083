@@ -129,3 +129,38 @@ it('should return no limits when the configuration call fails', function () {
 
     expect(app(AfterpayClient::class)->limits())->toBeNull();
 });
+
+it('should not ask afterpay again for ten minutes after the limits call fails', function () {
+    Http::fake(['*' => Http::response([], 500)]);
+
+    $client = app(AfterpayClient::class);
+
+    expect($client->limits())->toBeNull()
+        ->and($client->limits())->toBeNull();
+
+    Http::assertSentCount(1);
+});
+
+it('should treat a limits response without a maximum as unknown and remember it', function () {
+    Http::fake(['*' => Http::response(['minimumAmount' => ['amount' => '1.00', 'currency' => 'AUD']])]);
+
+    $client = app(AfterpayClient::class);
+
+    expect($client->limits())->toBeNull()
+        ->and($client->limits())->toBeNull();
+
+    Http::assertSentCount(1);
+});
+
+it('should give up on the limits call after five seconds', function () {
+    Http::fake(['*' => Http::response([
+        'maximumAmount' => ['amount' => '2000.00', 'currency' => 'AUD'],
+    ])]);
+
+    app(AfterpayClient::class)->limits();
+
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v2/configuration'));
+
+    expect((fn () => $this->limitsRequest())->call(app(AfterpayClient::class))->getOptions())
+        ->toMatchArray(['connect_timeout' => 3, 'timeout' => 5]);
+});

@@ -37,6 +37,11 @@ class AfterpayClient
     public const LIMITS_TTL = 86400;
 
     /**
+     * Seconds a failed limits lookup is remembered, so checkout does not wait on Afterpay at every step.
+     */
+    public const LIMITS_FAILURE_TTL = 600;
+
+    /**
      * Create a new client instance.
      */
     public function __construct(protected Afterpay $afterpay) {}
@@ -86,17 +91,23 @@ class AfterpayClient
 
         $cached = Cache::get($key);
 
+        if ($cached === false) {
+            return null;
+        }
+
         if ($cached !== null) {
             return $cached;
         }
 
         try {
-            $configuration = $this->send('get', '/v2/configuration');
+            $configuration = $this->handle($this->limitsRequest()->get('/v2/configuration'));
         } catch (Throwable) {
-            return null;
+            $configuration = [];
         }
 
         if (! isset($configuration['maximumAmount']['amount'])) {
+            Cache::put($key, false, self::LIMITS_FAILURE_TTL);
+
             return null;
         }
 
@@ -164,6 +175,16 @@ class AfterpayClient
             ->acceptJson()
             ->connectTimeout(10)
             ->timeout(70);
+    }
+
+    /**
+     * Build the request for the limits lookup, which gives up quickly because checkout pages wait on it.
+     */
+    protected function limitsRequest(): PendingRequest
+    {
+        return $this->request()
+            ->connectTimeout(3)
+            ->timeout(5);
     }
 
     /**
