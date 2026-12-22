@@ -40,6 +40,7 @@ class Afterpay extends Payment
         if (
             ! $cart
             || $cart->cart_currency_code !== AfterpayClient::CURRENCY
+            || $cart->base_currency_code !== AfterpayClient::CURRENCY
         ) {
             return false;
         }

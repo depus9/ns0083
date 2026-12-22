@@ -19,11 +19,14 @@ beforeEach(function () {
 /**
  * Build a cart, make it current and report whether Afterpay is offered.
  */
-function afterpayOffered($test, string $currency = 'AUD'): bool
+function afterpayOffered($test, string $currency = 'AUD', string $baseCurrency = 'AUD'): bool
 {
     $cart = $test->createCartWithItems('afterpay');
 
-    $cart->update(['cart_currency_code' => $currency]);
+    $cart->update([
+        'cart_currency_code' => $currency,
+        'base_currency_code' => $baseCurrency,
+    ]);
 
     Cart::setCart($cart);
 
@@ -93,4 +96,9 @@ it('should offer afterpay when the limits cannot be read', function () {
 it('should hide afterpay for a cart not in AUD', function () {
     Http::fake(['*' => Http::response(afterpayLimits('1.00', '2000.00'))]);
     expect(afterpayOffered($this, 'USD'))->toBeFalse();
+});
+
+it('should hide afterpay when the store base currency is not AUD', function () {
+    Http::fake(['*' => Http::response(afterpayLimits('1.00', '2000.00'))]);
+    expect(afterpayOffered($this, 'AUD', 'USD'))->toBeFalse();
 });
