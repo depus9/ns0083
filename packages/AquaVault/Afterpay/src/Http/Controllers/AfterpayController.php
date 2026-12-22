@@ -5,6 +5,7 @@ namespace AquaVault\Afterpay\Http\Controllers;
 use AquaVault\Afterpay\Exceptions\AfterpayRejectedException;
 use AquaVault\Afterpay\Payment\Afterpay;
 use AquaVault\Afterpay\Services\AfterpayClient;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +27,16 @@ class AfterpayController extends Controller
      * Seconds a pending checkout stays cached.
      */
     public const CHECKOUT_TTL = 10800;
+
+    /**
+     * Seconds the order lock is held, longer than the capture timeout.
+     */
+    public const LOCK_SECONDS = 120;
+
+    /**
+     * Seconds a returning customer waits for the order lock.
+     */
+    protected int $lockWaitSeconds = 10;
 
     /**
      * Create a new controller instance.
@@ -106,6 +117,10 @@ class AfterpayController extends Controller
 
         try {
             $result = $this->placeOrder((int) $pending['cart_id'], (string) $pending['base_grand_total'], $token);
+        } catch (LockTimeoutException) {
+            $order = $this->orderRepository->findOneWhere(['cart_id' => (int) $pending['cart_id']]);
+
+            return $order ? $this->orderPlaced($order) : $this->backToCart('unconfirmed');
         } catch (Throwable $exception) {
             Log::error('Afterpay payment could not be captured.', [
                 'cart_id' => $pending['cart_id'],
@@ -120,11 +135,7 @@ class AfterpayController extends Controller
             return $this->backToCart($result);
         }
 
-        session()->flash('order_id', $result->id);
-
-        session()->flash('success', trans('afterpay::app.response.payment-success'));
-
-        return redirect()->route('shop.checkout.onepage.success');
+        return $this->orderPlaced($result);
     }
 
     /**
@@ -140,7 +151,7 @@ class AfterpayController extends Controller
      */
     protected function placeOrder(int $cartId, string $baseGrandTotal, string $token): OrderContract|string
     {
-        return Cache::lock('afterpay.order.'.$cartId, 30)->block(10, function () use ($cartId, $baseGrandTotal, $token) {
+        return Cache::lock('afterpay.order.'.$cartId, self::LOCK_SECONDS)->block($this->lockWaitSeconds, function () use ($cartId, $baseGrandTotal, $token) {
             if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
                 return $order;
             }
@@ -184,7 +195,22 @@ class AfterpayController extends Controller
                 'cart_id' => $cartId,
             ]);
 
-            return $this->createOrder($payment, $token);
+            if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
+                return $order;
+            }
+
+            try {
+                return $this->createOrder($payment, $token);
+            } catch (Throwable $exception) {
+                Log::error('afterpay.order_failed_after_capture', [
+                    'afterpay_order_id' => $payment['id'],
+                    'afterpay_token' => $token,
+                    'cart_id' => $cartId,
+                    'message' => $exception->getMessage(),
+                ]);
+
+                throw $exception;
+            }
         });
     }
 
@@ -249,6 +275,18 @@ class AfterpayController extends Controller
         }
 
         return $invoiceData;
+    }
+
+    /**
+     * Send the customer to the success page for their order.
+     */
+    protected function orderPlaced(OrderContract $order): RedirectResponse
+    {
+        session()->flash('order_id', $order->id);
+
+        session()->flash('success', trans('afterpay::app.response.payment-success'));
+
+        return redirect()->route('shop.checkout.onepage.success');
     }
 
     /**

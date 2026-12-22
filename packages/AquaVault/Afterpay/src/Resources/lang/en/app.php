@@ -17,6 +17,7 @@ return [
         'invalid-token' => 'We could not find that Afterpay payment. Please try again.',
         'payment-failed' => 'Your Afterpay payment could not be completed. Please try again or choose another payment method.',
         'payment-success' => 'Your Afterpay payment was successful.',
+        'unconfirmed' => 'We couldn\'t confirm your Afterpay payment yet. Please refresh this page.',
         'provide-credentials' => 'Afterpay is not available right now. Please choose another payment method.',
     ],
     'title' => 'Afterpay',

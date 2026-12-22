@@ -1,10 +1,17 @@
 <?php
 
+use AquaVault\Afterpay\Http\Controllers\AfterpayController;
+use AquaVault\Afterpay\Payment\Afterpay;
+use AquaVault\Afterpay\Services\AfterpayClient;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Customer\Models\Customer;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Repositories\InvoiceRepository;
+use Webkul\Sales\Repositories\OrderRepository;
+use Webkul\Sales\Repositories\OrderTransactionRepository;
 
 beforeEach(function () {
     $this->setConfig([
@@ -170,4 +177,49 @@ it('should bring the customer back to the cart when they cancel at afterpay', fu
         ->assertSessionHas('error', trans('afterpay::app.response.cancelled'));
 
     Http::assertNothingSent();
+});
+
+// ============================================================================
+// Concurrency
+// ============================================================================
+
+it('should not create a second order when one appeared while capturing', function () {
+    $cart = $this->createCartWithItems('afterpay');
+
+    seedAfterpayCheckout($cart);
+
+    Http::fake(function () use ($cart) {
+        Order::factory()->create(['cart_id' => $cart->id]);
+
+        return Http::response(['id' => '100101', 'status' => 'APPROVED', 'paymentState' => 'CAPTURED']);
+    });
+
+    visitAfterpayConfirm($this, $cart)->assertRedirect(route('shop.checkout.onepage.success'));
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(1);
+});
+
+it('should ask the customer to refresh when the order lock stays busy', function () {
+    Http::fake();
+
+    app()->bind(AfterpayController::class, fn () => new class(app(CartRepository::class), app(OrderRepository::class), app(OrderTransactionRepository::class), app(InvoiceRepository::class), app(Afterpay::class), app(AfterpayClient::class)) extends AfterpayController
+    {
+        protected int $lockWaitSeconds = 1;
+    });
+
+    $cart = $this->createCartWithItems('afterpay');
+
+    seedAfterpayCheckout($cart);
+
+    $lock = Cache::lock('afterpay.order.'.$cart->id, 120);
+
+    $lock->get();
+
+    visitAfterpayConfirm($this, $cart)
+        ->assertRedirect(route('shop.checkout.cart.index'))
+        ->assertSessionHas('error', trans('afterpay::app.response.unconfirmed'));
+
+    Http::assertNothingSent();
+
+    $lock->release();
 });
