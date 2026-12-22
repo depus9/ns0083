@@ -3,12 +3,15 @@
 namespace AquaVault\Afterpay\Http\Controllers;
 
 use AquaVault\Afterpay\Exceptions\AfterpayRejectedException;
+use AquaVault\Afterpay\Exceptions\AfterpayUnavailableException;
 use AquaVault\Afterpay\Payment\Afterpay;
 use AquaVault\Afterpay\Services\AfterpayClient;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
@@ -183,10 +186,10 @@ class AfterpayController extends Controller
                 return 'cart-changed';
             }
 
-            $payment = $this->afterpayClient->capture($token);
+            $payment = $this->capturePayment($token, $cartId);
 
-            if (($payment['status'] ?? null) !== 'APPROVED') {
-                return 'payment-failed';
+            if (is_string($payment)) {
+                return $payment;
             }
 
             Log::info('afterpay.captured', [
@@ -200,7 +203,7 @@ class AfterpayController extends Controller
             }
 
             try {
-                return $this->createOrder($payment, $token);
+                return DB::transaction(fn () => $this->createOrder($payment, $token));
             } catch (Throwable $exception) {
                 Log::error('afterpay.order_failed_after_capture', [
                     'afterpay_order_id' => $payment['id'],
@@ -209,9 +212,107 @@ class AfterpayController extends Controller
                     'message' => $exception->getMessage(),
                 ]);
 
-                throw $exception;
+                return $this->refundCapturedPayment($payment, $token, $cartId, $baseGrandTotal);
             }
         });
+    }
+
+    /**
+     * Capture the payment, retrying once when Afterpay does not answer; a string result is the error key.
+     *
+     * @return array<string, mixed>|string
+     */
+    protected function capturePayment(string $token, int $cartId): array|string
+    {
+        try {
+            $payment = $this->captureWithRetry($token);
+        } catch (AfterpayUnavailableException $exception) {
+            Log::error('afterpay.capture_unconfirmed', [
+                'afterpay_token' => $token,
+                'cart_id' => $cartId,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return 'unconfirmed';
+        } catch (AfterpayRejectedException $exception) {
+            Log::warning('afterpay.capture_rejected', [
+                'afterpay_token' => $token,
+                'cart_id' => $cartId,
+                'message' => $exception->getMessage(),
+                'error_code' => $exception->errorCode,
+            ]);
+
+            Cache::forget('afterpay.checkout.'.$token);
+
+            return 'payment-failed';
+        }
+
+        $status = $payment['status'] ?? null;
+
+        if ($status === 'DECLINED') {
+            Cache::forget('afterpay.checkout.'.$token);
+
+            return 'declined';
+        }
+
+        if ($status !== 'APPROVED') {
+            return 'payment-failed';
+        }
+
+        if (empty($payment['id'])) {
+            Log::critical('afterpay.approved_without_payment_id', [
+                'afterpay_token' => $token,
+                'cart_id' => $cartId,
+            ]);
+
+            return 'unconfirmed';
+        }
+
+        return $payment;
+    }
+
+    /**
+     * Capture the payment, trying a second time when Afterpay is unavailable.
+     *
+     * @return array<string, mixed>
+     */
+    protected function captureWithRetry(string $token): array
+    {
+        try {
+            return $this->afterpayClient->capture($token);
+        } catch (AfterpayUnavailableException) {
+            return $this->afterpayClient->capture($token);
+        }
+    }
+
+    /**
+     * Refund a captured payment whose order could not be saved; returns the error key for the customer.
+     *
+     * @param  array<string, mixed>  $payment
+     */
+    protected function refundCapturedPayment(array $payment, string $token, int $cartId, string $baseGrandTotal): string
+    {
+        $amount = isset($payment['originalAmount']['amount'])
+            ? (string) $payment['originalAmount']['amount']
+            : number_format((float) $baseGrandTotal, 2, '.', '');
+
+        try {
+            $this->afterpayClient->refund((string) $payment['id'], $amount, (string) Str::uuid(), (string) $cartId);
+        } catch (Throwable $exception) {
+            Log::critical('afterpay.refund_failed_after_capture', [
+                'afterpay_order_id' => $payment['id'],
+                'afterpay_token' => $token,
+                'cart_id' => $cartId,
+                'amount' => $amount,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return 'refund-pending';
+        }
+
+        Cache::forget('afterpay.checkout.'.$token);
+
+        return 'refunded';
     }
 
     /**
