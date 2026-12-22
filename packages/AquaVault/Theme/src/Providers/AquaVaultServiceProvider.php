@@ -36,6 +36,8 @@ class AquaVaultServiceProvider extends ServiceProvider
 
         $this->registerAdminWhiteLabel();
 
+        $this->hideAppearanceMenu();
+
         $this->app->booted(fn () => $this->app->make(Router::class)->pushMiddlewareToGroup('shop', AttachProductFacts::class));
     }
 
@@ -49,6 +51,17 @@ class AquaVaultServiceProvider extends ServiceProvider
                 $viewRenderEventManager->addTemplate('aquavault::admin.white-label');
             });
         }
+    }
+
+    /**
+     * Remove the Appearance entry and its children from the admin sidebar; the pages stay reachable by URL.
+     */
+    protected function hideAppearanceMenu(): void
+    {
+        config(['menu.admin' => collect(config('menu.admin', []))
+            ->reject(fn (array $item): bool => $item['key'] === 'appearance' || str_starts_with($item['key'], 'appearance.'))
+            ->values()
+            ->all()]);
     }
 
     /**

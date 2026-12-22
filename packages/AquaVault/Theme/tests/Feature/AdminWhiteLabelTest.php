@@ -18,3 +18,17 @@ it('should hide the powered by credit on the admin sign in page', function () {
         ->assertOk()
         ->assertSee(':has(> a[href^="https://bagisto.com"])', false);
 });
+
+it('should hide the appearance menu from the admin sidebar', function () {
+    $this->loginAsAdmin();
+
+    $this->get(route('admin.dashboard.index'))
+        ->assertOk()
+        ->assertDontSee('href="'.route('admin.appearance.themes.index').'"', false);
+});
+
+it('should keep the appearance page reachable by url', function () {
+    $this->loginAsAdmin();
+
+    $this->get(route('admin.appearance.themes.index'))->assertOk();
+});
