@@ -8,5 +8,10 @@ return [
         'title' => 'Afterpay',
     ],
     'description' => 'Pay in 4 interest-free instalments',
+    'response' => [
+        'cart-not-found' => 'Your cart could not be found.',
+        'checkout-failed' => 'We could not start your Afterpay payment. Please try again or choose another payment method.',
+        'provide-credentials' => 'Afterpay is not available right now. Please choose another payment method.',
+    ],
     'title' => 'Afterpay',
 ];
