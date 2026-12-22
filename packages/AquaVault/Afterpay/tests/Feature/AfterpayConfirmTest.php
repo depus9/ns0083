@@ -90,6 +90,23 @@ it('should place a processing, invoiced order when afterpay approves the payment
     ]);
 });
 
+it('should record afterpay on the order even if the cart payment method changed meanwhile', function () {
+    fakeAfterpayCapture();
+
+    $cart = $this->createCartWithItems('afterpay');
+
+    seedAfterpayCheckout($cart);
+
+    $cart->payment->update(['method' => 'cashondelivery', 'method_title' => 'Cash On Delivery']);
+
+    visitAfterpayConfirm($this, $cart)->assertRedirect(route('shop.checkout.onepage.success'));
+
+    $order = Order::query()->where('cart_id', $cart->id)->firstOrFail();
+
+    expect($order->payment->method)->toBe('afterpay')
+        ->and($order->payment->method_title)->toBe('Afterpay');
+});
+
 it('should place only one order and capture once when the customer returns twice', function () {
     fakeAfterpayCapture();
 

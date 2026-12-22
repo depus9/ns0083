@@ -340,6 +340,10 @@ class AfterpayController extends Controller
     {
         $data = (new OrderResource(Cart::getCart()))->jsonSerialize();
 
+        $data['payment']['method'] = $this->afterpay->getCode();
+
+        $data['payment']['method_title'] = $this->afterpay->getTitle();
+
         $data['payment']['additional'] = $paymentData = [
             'afterpay_order_id' => $payment['id'],
             'afterpay_token' => $token,
@@ -356,8 +360,8 @@ class AfterpayController extends Controller
             $this->orderTransactionRepository->create([
                 'transaction_id' => $payment['id'],
                 'status' => $payment['paymentState'] ?? null,
-                'type' => $order->payment->method,
-                'payment_method' => $order->payment->method,
+                'type' => $this->afterpay->getCode(),
+                'payment_method' => $this->afterpay->getCode(),
                 'order_id' => $order->id,
                 'invoice_id' => $invoice->id,
                 'amount' => $order->base_grand_total,
