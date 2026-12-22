@@ -67,6 +67,13 @@ class AfterpayController extends Controller
             return $this->backToCart('cart-not-found');
         }
 
+        if (
+            $cart->payment?->method !== $this->afterpay->getCode()
+            || ! $this->afterpay->isAvailable()
+        ) {
+            return $this->backToCart('not-available');
+        }
+
         if (Cart::requiresSignInToCheckout()) {
             return redirect()->route('shop.checkout.onepage.index', request()->only('buy_now'));
         }
