@@ -109,3 +109,8 @@ Pest feature tests in `packages/AquaVault/Afterpay/tests/Feature`, with `Http::f
 ## Left to the builder
 
 Class and file names inside the package, the exact layout of the checkout payload, the mapping from cart addresses to Afterpay's contact shape, rounding to two decimals, the logo asset, and the log channel and wording.
+
+## Decisions after review
+
+- **Charged, no order (worker dies between capture and order creation): accepted risk for v1.** No reconciliation job. Every approved capture is logged with the Afterpay order id, token and cart id before order creation, so staff can match a complaint to a payment and refund it in the Afterpay portal.
+- **No sandbox credentials yet.** Build and test against `Http::fake()` using the documented shapes; use `GET /v2/configuration` for limits. A manual sandbox pass (configuration endpoint, AU address mapping, full checkout) is a **release blocker** the merchant runs before going live.
