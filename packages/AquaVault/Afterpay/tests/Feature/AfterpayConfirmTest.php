@@ -405,8 +405,9 @@ it('should refund the payment when the order lookup fails after capture', functi
     $calls = 0;
 
     $this->mock(OrderRepository::class, function ($mock) use (&$calls) {
+        $mock->shouldNotReceive('create');
         $mock->shouldReceive('findOneWhere')->andReturnUsing(function () use (&$calls) {
-            if (++$calls > 2) {
+            if (++$calls > 1) {
                 throw new RuntimeException('database gone');
             }
 
@@ -418,7 +419,9 @@ it('should refund the payment when the order lookup fails after capture', functi
         ->assertRedirect(route('shop.checkout.cart.index'))
         ->assertSessionHas('error', trans('afterpay::app.response.refunded'));
 
-    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v2/payments/100101/refund'));
+    Http::assertSentCount(2);
+
+    expect(Http::recorded(fn ($request) => str_ends_with($request->url(), '/refund')))->toHaveCount(1);
 
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0);
 });
