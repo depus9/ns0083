@@ -49,6 +49,7 @@ return [
                 'title' => 'afterpay::app.admin.merchant-id',
                 'type' => 'text',
                 'depends' => 'active:1',
+                'validation' => 'required_if:active,1',
                 'channel_based' => true,
                 'locale_based' => false,
             ], [
@@ -56,6 +57,7 @@ return [
                 'title' => 'afterpay::app.admin.secret-key',
                 'type' => 'password',
                 'depends' => 'active:1',
+                'validation' => 'required_if:active,1',
                 'channel_based' => true,
                 'locale_based' => false,
             ], [
