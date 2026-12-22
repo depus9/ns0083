@@ -323,18 +323,34 @@ class AfterpayController extends Controller
                 'message' => $exception->getMessage(),
             ]);
 
-            Cache::put('afterpay.checkout.'.$token, [
+            $this->rememberPendingCheckout($token, $cartId, fn () => Cache::put('afterpay.checkout.'.$token, [
                 'cart_id' => $cartId,
                 'base_grand_total' => $baseGrandTotal,
                 'refund_pending' => true,
-            ], self::CHECKOUT_TTL);
+            ], self::CHECKOUT_TTL));
 
             return 'refund-pending';
         }
 
-        Cache::forget('afterpay.checkout.'.$token);
+        $this->rememberPendingCheckout($token, $cartId, fn () => Cache::forget('afterpay.checkout.'.$token));
 
         return 'refunded';
+    }
+
+    /**
+     * Update the pending checkout after a refund attempt, logging a cache failure instead of hiding what happened to the money.
+     */
+    protected function rememberPendingCheckout(string $token, int $cartId, callable $update): void
+    {
+        try {
+            $update();
+        } catch (Throwable $exception) {
+            Log::error('afterpay.pending_checkout_not_updated', [
+                'afterpay_token' => $token,
+                'cart_id' => $cartId,
+                'message' => $exception->getMessage(),
+            ]);
+        }
     }
 
     /**
