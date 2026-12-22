@@ -64,7 +64,7 @@ it('should send a user agent naming the merchant', function () {
     Http::assertSent(function (Request $request) {
         $userAgent = $request->header('User-Agent')[0];
 
-        return str_contains($userAgent, 'AquaVaultAfterpay/1.0.0') && str_contains($userAgent, 'M1');
+        return $userAgent === 'AquaVaultAfterpay/1.0.0 (Bagisto/'.core()->version().'; PHP/'.PHP_VERSION.'; M1) '.config('app.url');
     });
 });
 

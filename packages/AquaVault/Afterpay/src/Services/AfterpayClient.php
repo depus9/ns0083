@@ -171,7 +171,7 @@ class AfterpayClient
      */
     protected function userAgent(): string
     {
-        return 'AquaVaultAfterpay/1.0.0 (Bagisto; Merchant/'.$this->afterpay->getConfigData('merchant_id').') '.config('app.url');
+        return 'AquaVaultAfterpay/1.0.0 (Bagisto/'.core()->version().'; PHP/'.PHP_VERSION.'; '.$this->afterpay->getConfigData('merchant_id').') '.config('app.url');
     }
 
     /**
