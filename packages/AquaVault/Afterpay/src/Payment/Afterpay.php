@@ -28,13 +28,19 @@ class Afterpay extends Payment
      */
     public function isAvailable(): bool
     {
-        if (! parent::isAvailable() || ! $this->hasValidCredentials()) {
+        if (
+            ! parent::isAvailable()
+            || ! $this->hasValidCredentials()
+        ) {
             return false;
         }
 
         $cart = $this->getCart();
 
-        if (! $cart || $cart->cart_currency_code !== AfterpayClient::CURRENCY) {
+        if (
+            ! $cart
+            || $cart->cart_currency_code !== AfterpayClient::CURRENCY
+        ) {
             return false;
         }
 
