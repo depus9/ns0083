@@ -247,6 +247,8 @@ it('should tell the customer when afterpay declines the payment', function () {
 it('should retry an unanswered capture once and keep the checkout open', function () {
     Http::fake(['*' => Http::response([], 503)]);
 
+    Log::spy();
+
     $cart = $this->createCartWithItems('afterpay');
 
     seedAfterpayCheckout($cart);
@@ -256,6 +258,8 @@ it('should retry an unanswered capture once and keep the checkout open', functio
         ->assertSessionHas('error', trans('afterpay::app.response.unconfirmed'));
 
     Http::assertSentCount(2);
+
+    Log::shouldHaveReceived('critical')->once()->withArgs(fn ($message, $context) => $context['afterpay_token'] === 'tok_1' && $context['cart_id'] === $cart->id);
 
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0)
         ->and(Cache::has('afterpay.checkout.tok_1'))->toBeTrue();
@@ -335,7 +339,8 @@ it('should refund the payment when the order cannot be saved after capture', fun
 
     Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v2/payments/100101/refund')
         && $request['amount']['amount'] === $total
-        && $request['merchantReference'] === (string) $cart->id);
+        && $request['merchantReference'] === (string) $cart->id
+        && $request['requestId'] === substr(hash('sha256', 'tok_1'), 0, 32));
 
     expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0)
         ->and(Cache::has('afterpay.checkout.tok_1'))->toBeFalse();
@@ -364,5 +369,56 @@ it('should log for staff when the automatic refund also fails', function () {
 
     Log::shouldHaveReceived('critical')->once()->withArgs(fn ($message, $context) => $context['afterpay_order_id'] === '100101');
 
-    expect(Cache::has('afterpay.checkout.tok_1'))->toBeTrue();
+    expect(Cache::get('afterpay.checkout.tok_1')['refund_pending'])->toBeTrue();
+});
+
+it('should not capture again after a refund is pending', function () {
+    Http::fake();
+
+    $cart = $this->createCartWithItems('afterpay');
+
+    Cache::put('afterpay.checkout.tok_1', [
+        'cart_id' => $cart->id,
+        'base_grand_total' => (string) $cart->fresh()->base_grand_total,
+        'refund_pending' => true,
+    ], 10800);
+
+    visitAfterpayConfirm($this, $cart)
+        ->assertRedirect(route('shop.checkout.cart.index'))
+        ->assertSessionHas('error', trans('afterpay::app.response.refund-pending'));
+
+    Http::assertNothingSent();
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0);
+});
+
+it('should refund the payment when the order lookup fails after capture', function () {
+    Http::fake([
+        '*/v2/payments/capture' => Http::response(['id' => '100101', 'status' => 'APPROVED', 'paymentState' => 'CAPTURED']),
+        '*/v2/payments/100101/refund' => Http::response(['refundId' => 'r1']),
+    ]);
+
+    $cart = $this->createCartWithItems('afterpay');
+
+    seedAfterpayCheckout($cart);
+
+    $calls = 0;
+
+    $this->mock(OrderRepository::class, function ($mock) use (&$calls) {
+        $mock->shouldReceive('findOneWhere')->andReturnUsing(function () use (&$calls) {
+            if (++$calls > 2) {
+                throw new RuntimeException('database gone');
+            }
+
+            return null;
+        });
+    });
+
+    visitAfterpayConfirm($this, $cart)
+        ->assertRedirect(route('shop.checkout.cart.index'))
+        ->assertSessionHas('error', trans('afterpay::app.response.refunded'));
+
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v2/payments/100101/refund'));
+
+    expect(Order::query()->where('cart_id', $cart->id)->count())->toBe(0);
 });

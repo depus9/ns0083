@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Throwable;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
@@ -34,7 +33,7 @@ class AfterpayController extends Controller
     /**
      * Seconds the order lock is held, longer than the capture timeout.
      */
-    public const LOCK_SECONDS = 120;
+    public const LOCK_SECONDS = 200;
 
     /**
      * Seconds a returning customer waits for the order lock.
@@ -118,6 +117,10 @@ class AfterpayController extends Controller
             return $this->backToCart('invalid-token');
         }
 
+        if (! empty($pending['refund_pending'])) {
+            return $this->backToCart('refund-pending');
+        }
+
         try {
             $result = $this->placeOrder((int) $pending['cart_id'], (string) $pending['base_grand_total'], $token);
         } catch (LockTimeoutException) {
@@ -198,11 +201,11 @@ class AfterpayController extends Controller
                 'cart_id' => $cartId,
             ]);
 
-            if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
-                return $order;
-            }
-
             try {
+                if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
+                    return $order;
+                }
+
                 return DB::transaction(fn () => $this->createOrder($payment, $token));
             } catch (Throwable $exception) {
                 Log::error('afterpay.order_failed_after_capture', [
@@ -227,7 +230,7 @@ class AfterpayController extends Controller
         try {
             $payment = $this->captureWithRetry($token);
         } catch (AfterpayUnavailableException $exception) {
-            Log::error('afterpay.capture_unconfirmed', [
+            Log::critical('afterpay.capture_unconfirmed', [
                 'afterpay_token' => $token,
                 'cart_id' => $cartId,
                 'message' => $exception->getMessage(),
@@ -297,7 +300,7 @@ class AfterpayController extends Controller
             : number_format((float) $baseGrandTotal, 2, '.', '');
 
         try {
-            $this->afterpayClient->refund((string) $payment['id'], $amount, (string) Str::uuid(), (string) $cartId);
+            $this->afterpayClient->refund((string) $payment['id'], $amount, substr(hash('sha256', $token), 0, 32), (string) $cartId);
         } catch (Throwable $exception) {
             Log::critical('afterpay.refund_failed_after_capture', [
                 'afterpay_order_id' => $payment['id'],
@@ -306,6 +309,12 @@ class AfterpayController extends Controller
                 'amount' => $amount,
                 'message' => $exception->getMessage(),
             ]);
+
+            Cache::put('afterpay.checkout.'.$token, [
+                'cart_id' => $cartId,
+                'base_grand_total' => $baseGrandTotal,
+                'refund_pending' => true,
+            ], self::CHECKOUT_TTL);
 
             return 'refund-pending';
         }

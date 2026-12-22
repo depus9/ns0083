@@ -20,7 +20,7 @@ return [
         'payment-success' => 'Your Afterpay payment was successful.',
         'refund-pending' => 'Your Afterpay payment was taken but we couldn\'t create your order. We\'ve alerted our team and your payment will be refunded.',
         'refunded' => 'We couldn\'t complete your order, so your Afterpay payment has been refunded. Please try again.',
-        'unconfirmed' => 'We couldn\'t confirm your Afterpay payment yet. Please refresh this page.',
+        'unconfirmed' => 'We couldn\'t confirm your Afterpay payment yet. Please don\'t pay again — check your Afterpay app or contact us before trying again.',
         'provide-credentials' => 'Afterpay is not available right now. Please choose another payment method.',
     ],
     'title' => 'Afterpay',
