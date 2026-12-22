@@ -9,7 +9,15 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
+use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Checkout\Repositories\CartRepository;
+use Webkul\Sales\Contracts\Order as OrderContract;
+use Webkul\Sales\Models\Order;
+use Webkul\Sales\Repositories\InvoiceRepository;
+use Webkul\Sales\Repositories\OrderRepository;
+use Webkul\Sales\Repositories\OrderTransactionRepository;
+use Webkul\Sales\Transformers\OrderResource;
 use Webkul\Shop\Http\Controllers\Controller;
 
 class AfterpayController extends Controller
@@ -23,6 +31,10 @@ class AfterpayController extends Controller
      * Create a new controller instance.
      */
     public function __construct(
+        protected CartRepository $cartRepository,
+        protected OrderRepository $orderRepository,
+        protected OrderTransactionRepository $orderTransactionRepository,
+        protected InvoiceRepository $invoiceRepository,
         protected Afterpay $afterpay,
         protected AfterpayClient $afterpayClient,
     ) {}
@@ -80,7 +92,39 @@ class AfterpayController extends Controller
      */
     public function confirm(): RedirectResponse
     {
-        return redirect()->route('shop.checkout.cart.index');
+        $token = (string) request()->query('orderToken');
+
+        if (request()->query('status') !== 'SUCCESS') {
+            return $this->cancel();
+        }
+
+        $pending = Cache::get('afterpay.checkout.'.$token);
+
+        if (! $pending) {
+            return $this->backToCart('invalid-token');
+        }
+
+        try {
+            $result = $this->placeOrder((int) $pending['cart_id'], (string) $pending['base_grand_total'], $token);
+        } catch (Throwable $exception) {
+            Log::error('Afterpay payment could not be captured.', [
+                'cart_id' => $pending['cart_id'],
+                'afterpay_token' => $token,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return $this->backToCart('payment-failed');
+        }
+
+        if (is_string($result)) {
+            return $this->backToCart($result);
+        }
+
+        session()->flash('order_id', $result->id);
+
+        session()->flash('success', trans('afterpay::app.response.payment-success'));
+
+        return redirect()->route('shop.checkout.onepage.success');
     }
 
     /**
@@ -88,7 +132,123 @@ class AfterpayController extends Controller
      */
     public function cancel(): RedirectResponse
     {
-        return redirect()->route('shop.checkout.cart.index');
+        return $this->backToCart('cancelled');
+    }
+
+    /**
+     * Capture the payment and turn the cart into an order once, however many times the customer returns; a string result is the error key.
+     */
+    protected function placeOrder(int $cartId, string $baseGrandTotal, string $token): OrderContract|string
+    {
+        return Cache::lock('afterpay.order.'.$cartId, 30)->block(10, function () use ($cartId, $baseGrandTotal, $token) {
+            if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cartId])) {
+                return $order;
+            }
+
+            $cart = $this->cartRepository->find($cartId);
+
+            if (
+                ! $cart
+                || (
+                    ! $cart->is_active
+                    && ! $cart->is_buy_now
+                )
+            ) {
+                return 'cart-processed';
+            }
+
+            Cart::setCart($cart);
+
+            core()->setCurrentCurrency($cart->cart_currency_code);
+
+            Cart::collectTotals();
+
+            $cart = Cart::getCart();
+
+            if (
+                ! $cart
+                || ! $this->cartStillTotals($cart, $baseGrandTotal)
+            ) {
+                return 'cart-changed';
+            }
+
+            $payment = $this->afterpayClient->capture($token);
+
+            if (($payment['status'] ?? null) !== 'APPROVED') {
+                return 'payment-failed';
+            }
+
+            Log::info('afterpay.captured', [
+                'afterpay_order_id' => $payment['id'],
+                'afterpay_token' => $token,
+                'cart_id' => $cartId,
+            ]);
+
+            return $this->createOrder($payment, $token);
+        });
+    }
+
+    /**
+     * Create the processing order with its invoice and transaction from an approved payment.
+     *
+     * @param  array<string, mixed>  $payment
+     */
+    protected function createOrder(array $payment, string $token): OrderContract
+    {
+        $data = (new OrderResource(Cart::getCart()))->jsonSerialize();
+
+        $data['payment']['additional'] = $paymentData = [
+            'afterpay_order_id' => $payment['id'],
+            'afterpay_token' => $token,
+            'afterpay_status' => $payment['paymentState'] ?? null,
+        ];
+
+        $order = $this->orderRepository->create($data);
+
+        $this->orderRepository->update(['status' => Order::STATUS_PROCESSING], $order->id);
+
+        if ($order->canInvoice()) {
+            $invoice = $this->invoiceRepository->create($this->prepareInvoiceData($order));
+
+            $this->orderTransactionRepository->create([
+                'transaction_id' => $payment['id'],
+                'status' => $payment['paymentState'] ?? null,
+                'type' => $order->payment->method,
+                'payment_method' => $order->payment->method,
+                'order_id' => $order->id,
+                'invoice_id' => $invoice->id,
+                'amount' => $order->base_grand_total,
+                'data' => json_encode($paymentData),
+            ]);
+        }
+
+        Cart::deActivateCart();
+
+        return $order;
+    }
+
+    /**
+     * Whether the cart still totals what it did when the payment started.
+     */
+    protected function cartStillTotals(CartContract $cart, string $baseGrandTotal): bool
+    {
+        return round((float) $baseGrandTotal, 4) === round((float) $cart->base_grand_total, 4);
+    }
+
+    /**
+     * Prepare the invoice data for every item still to be invoiced.
+     *
+     * @return array<string, mixed>
+     */
+    protected function prepareInvoiceData(OrderContract $order): array
+    {
+        $invoiceData = ['order_id' => $order->id];
+
+        foreach ($order->items as $item) {
+            $invoiceData['invoice']['items'][$item->id] = $item->qty_to_invoice;
+        }
+
+        return $invoiceData;
     }
 
     /**
