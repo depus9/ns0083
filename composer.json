@@ -74,6 +74,7 @@
             "Database\\Seeders\\": "database/seeders/",
             "Webkul\\Admin\\": "packages/Webkul/Admin/src",
             "AquaVault\\Theme\\": "packages/AquaVault/Theme/src",
+            "AquaVault\\Afterpay\\": "packages/AquaVault/Afterpay/src",
             "Webkul\\Attribute\\": "packages/Webkul/Attribute/src",
             "Webkul\\BookingProduct\\": "packages/Webkul/BookingProduct/src",
             "Webkul\\CMS\\": "packages/Webkul/CMS/src",
@@ -121,6 +122,7 @@
         "psr-4": {
             "Tests\\": "tests/",
             "AquaVault\\Theme\\Tests\\": "packages/AquaVault/Theme/tests",
+            "AquaVault\\Afterpay\\Tests\\": "packages/AquaVault/Afterpay/tests",
             "Webkul\\Admin\\Tests\\": "packages/Webkul/Admin/tests",
             "Webkul\\Category\\Tests\\": "packages/Webkul/Category/tests",
             "Webkul\\Checkout\\Tests\\": "packages/Webkul/Checkout/tests",

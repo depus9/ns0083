@@ -1,0 +1,25 @@
+{
+    "name": "aquavault/afterpay",
+    "license": "MIT",
+    "description": "Afterpay redirect checkout for AquaVault",
+    "authors": [
+        {
+            "name": "AquaVault"
+        }
+    ],
+    "require": {},
+    "autoload": {
+        "psr-4": {
+            "AquaVault\\Afterpay\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AquaVault\\Afterpay\\Providers\\AfterpayServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}
