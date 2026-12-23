@@ -44,7 +44,7 @@ AquaVault already offers Afterpay. Zip (Zip Pay and Zip Money) is the other buy-
 
 - Payment code `zip`, translation namespace `zip`, routes `zip.redirect` and `zip.return` under `/zip`, middleware `web`, `cart.buy_now`.
 - **Availability:** active, API key set, cart and base currency AUD, base grand total within the optional min/max settings (blank means no limit).
-- **Redirect:** same guards as Afterpay; creates the checkout, caches `zip.checkout.{checkoutId}` → cart id and base grand total for 3 hours, sends the customer to `uri`.
+- **Redirect:** same guards as Afterpay; creates the checkout with an `order.reference` of the cart id plus a random suffix, so every attempt is a new checkout and a new charge key (a reused checkout could replay an earlier, already-refunded charge), caches `zip.checkout.{checkoutId}` → cart id and base grand total for 3 hours, sends the customer to `uri`.
 - **Return:** `Approved` → charge under a per-cart lock; `Declined`/`Referred` → back to cart with "choose another method"; anything else → cancelled. Re-totals the cart and refuses to charge if the total changed. The charge uses an `Idempotency-Key` derived from the checkout id (a UUID-shaped slice of `sha256("charge:" + checkoutId)`), so a returning customer or a retry gets the same charge. Charge retried on timeout/5xx per Zip's schedule; if still unanswered → critical log, "unconfirmed" message, checkout kept. 4xx → payment failed, checkout forgotten. On success: order created processing, invoiced, transaction recorded with the charge id; on failure after the charge → refund with an `Idempotency-Key` derived the same way from `"refund:" + checkoutId`; refund failure → critical log and a `refund_pending` mark that blocks further charging.
 - Order payment `additional`: `zip_charge_id`, `zip_checkout_id`, `zip_receipt_number`, `zip_state`.
 
@@ -54,4 +54,4 @@ Exact timeouts per attempt in tests (use the `Sleep` facade so tests fake the wa
 
 ## Release blockers
 
-Sandbox pass with real Zip keys to confirm: host URLs, Zip-Version, the redirect `result` casing, refund `reference` field, and amount types. Then Zip certification.
+Sandbox pass with real Zip keys to confirm: host URLs, Zip-Version, the redirect `result` casing, refund `reference` field, amount types, whether an item `amount` is a unit price (assumed) or a line total, and what a 409 on `/charges` means (treated as "still in progress" and retried). If production runs under Octane/Swoole, `max_execution_time` must exceed the 120s worst case of a fully retried charge plus refund (the same applies to Afterpay). Then Zip certification.

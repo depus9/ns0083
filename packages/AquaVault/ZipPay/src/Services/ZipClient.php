@@ -10,6 +10,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use Webkul\Checkout\Contracts\Cart;
 use Webkul\Checkout\Models\CartAddress;
 
@@ -162,7 +163,7 @@ class ZipClient
     {
         if (
             $response->serverError()
-            || in_array($response->status(), [409, 429], true)
+            || in_array($response->status(), [408, 409, 429], true)
         ) {
             throw new ZipUnavailableException('Zip did not complete the request ('.$response->status().').');
         }
@@ -200,7 +201,7 @@ class ZipClient
     }
 
     /**
-     * Build the checkout payload for a cart.
+     * Build the checkout payload for a cart, with a reference unique to this attempt so Zip never hands back a checkout that was already charged.
      *
      * @return array<string, mixed>
      */
@@ -219,7 +220,7 @@ class ZipClient
                 'billing_address' => $this->address($cart->billing_address),
             ]),
             'order' => [
-                'reference' => (string) $cart->id,
+                'reference' => $cart->id.'-'.Str::lower(Str::random(8)),
                 'amount' => $this->money($cart->base_grand_total),
                 'currency' => self::CURRENCY,
                 'shipping' => $shipping,
@@ -235,7 +236,7 @@ class ZipClient
     }
 
     /**
-     * Build the order items, with the tax line taking up any rounding so the items add up to the order amount.
+     * Build the order items, with a tax or discount line taking up any rounding so the items add up to the order amount.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -259,8 +260,12 @@ class ZipClient
 
         $remainder = round($this->money($cart->base_grand_total) - collect($items)->sum(fn (array $item) => $item['amount'] * $item['quantity']), 2);
 
-        if ($remainder != 0) {
+        if ($remainder > 0) {
             $items[] = $this->line('Tax', $remainder, 'tax');
+        }
+
+        if ($remainder < 0) {
+            $items[] = $this->line('Rounding', $remainder, 'discount');
         }
 
         return $items;

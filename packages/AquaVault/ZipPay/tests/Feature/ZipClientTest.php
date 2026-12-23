@@ -40,7 +40,7 @@ it('should create a checkout on the sandbox host with the api key and version', 
     Http::assertSent(fn (Request $request) => $request->url() === 'https://sand.merchant-api.com/merchant/checkouts'
         && $request->header('Authorization')[0] === 'Bearer K1'
         && $request->header('Zip-Version')[0] === '2021-08-25'
-        && $request['order']['reference'] === (string) $cart->id
+        && str_starts_with($request['order']['reference'], $cart->id.'-')
         && $request['order']['currency'] === 'AUD'
         && $request['config']['redirect_uri'] === route('zip.return')
         && $request['metadata']['platform'] === 'Bagisto'
@@ -57,30 +57,58 @@ it('should use the production host when sandbox is off', function () {
     Http::assertSent(fn (Request $request) => $request->url() === 'https://merchant-api.com/merchant/checkouts');
 });
 
-it('should send items that add up to the order amount, with shipping, tax and a negative discount', function () {
+it('should give every checkout attempt for a cart its own reference', function () {
     Http::fake(['*' => Http::response(['id' => 'co_1'])]);
 
     $cart = $this->createCartWithItems('zip');
 
-    $subTotal = (float) $cart->items->sum('base_total');
+    app(ZipClient::class)->createCheckout($cart);
+
+    app(ZipClient::class)->createCheckout($cart);
+
+    $references = collect(Http::recorded())->map(fn ($pair) => $pair[0]['order']['reference'])->unique();
+
+    expect($references)->toHaveCount(2);
+});
+
+it('should send item, shipping, discount and tax lines that add up to the order amount', function () {
+    Http::fake(['*' => Http::response(['id' => 'co_1'])]);
+
+    $cart = $this->createCartWithItems('zip');
+
+    $cart->items->first()->update(['base_price' => 20, 'quantity' => 2, 'base_total' => 40]);
 
     $cart->update([
         'base_shipping_amount' => 10,
-        'base_tax_total' => 1.005,
         'base_discount_amount' => 5,
-        'base_grand_total' => $subTotal + 10 + 1.005 - 5,
+        'base_grand_total' => 48.5,
     ]);
 
     app(ZipClient::class)->createCheckout($cart->fresh());
 
-    Http::assertSent(function (Request $request) {
-        $types = collect($request['order']['items'])->pluck('amount', 'type');
+    Http::assertSent(fn (Request $request) => (float) $request['order']['amount'] === 48.5
+        && collect($request['order']['items'])->map(fn (array $item) => [$item['type'], (float) $item['amount'], $item['quantity']])->all() === [
+            ['sku', 20.0, 2],
+            ['shipping', 10.0, 1],
+            ['discount', -5.0, 1],
+            ['tax', 3.5, 1],
+        ]);
+});
 
-        return zipItemsTotal($request) === (float) $request['order']['amount']
-            && (float) $types['shipping'] === 10.0
-            && (float) $types['discount'] === -5.0
-            && $types->has('tax');
-    });
+it('should put rounding that overshoots the order amount on a discount line, never a negative tax line', function () {
+    Http::fake(['*' => Http::response(['id' => 'co_1'])]);
+
+    $cart = $this->createCartWithItems('zip');
+
+    $cart->items->first()->update(['base_price' => 1.6667, 'quantity' => 3, 'base_total' => 5]);
+
+    $cart->update(['base_shipping_amount' => 0, 'base_discount_amount' => 0, 'base_grand_total' => 5]);
+
+    app(ZipClient::class)->createCheckout($cart->fresh());
+
+    Http::assertSent(fn (Request $request) => zipItemsTotal($request) === 5.0
+        && collect($request['order']['items'])->where('type', 'tax')->isEmpty()
+        && (float) collect($request['order']['items'])->firstWhere('type', 'discount')['amount'] === -0.01);
 });
 
 it('should send the billing phone as digits and ship to the shipping address', function () {
@@ -120,6 +148,18 @@ it('should throw a rejection with zip error code for a 4xx', function () {
     } catch (ZipRejectedException $exception) {
         expect($exception->errorCode)->toBe('validation_error')
             ->and($exception->getMessage())->toBe('Bad');
+    }
+});
+
+it('should read the error code from a top level error body', function () {
+    Http::fake(['*' => Http::response(['code' => 'validation_error', 'message' => 'Bad', 'items' => null], 400)]);
+
+    try {
+        app(ZipClient::class)->createCheckout($this->createCartWithItems('zip'));
+
+        $this->fail('Expected a rejection.');
+    } catch (ZipRejectedException $exception) {
+        expect($exception->errorCode)->toBe('validation_error');
     }
 });
 
@@ -173,6 +213,16 @@ it('should give up after four unanswered charge attempts', function () {
     expect(fn () => app(ZipClient::class)->charge('co_1', 10, '42'))->toThrow(ZipUnavailableException::class);
 
     Http::assertSentCount(4);
+});
+
+it('should retry a charge whose connection fails', function () {
+    Http::fakeSequence()
+        ->pushFailedConnection()
+        ->push(['id' => 'ch_1', 'state' => 'captured']);
+
+    expect(app(ZipClient::class)->charge('co_1', 10, '42')['id'])->toBe('ch_1');
+
+    Http::assertSentCount(2);
 });
 
 it('should not retry a rejected charge', function () {

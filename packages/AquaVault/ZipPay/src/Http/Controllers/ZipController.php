@@ -140,7 +140,7 @@ class ZipController extends Controller
         }
 
         try {
-            $result = $this->placeOrder((int) $pending['cart_id'], (string) $pending['base_grand_total'], $checkoutId);
+            $outcome = $this->placeOrder((int) $pending['cart_id'], (string) $pending['base_grand_total'], $checkoutId);
         } catch (LockTimeoutException) {
             $order = $this->orderRepository->findOneWhere(['cart_id' => (int) $pending['cart_id']]);
 
@@ -155,11 +155,11 @@ class ZipController extends Controller
             return $this->backToCart('payment-failed');
         }
 
-        if (is_string($result)) {
-            return $this->backToCart($result);
+        if (is_string($outcome)) {
+            return $this->backToCart($outcome);
         }
 
-        return $this->orderPlaced($result);
+        return $this->orderPlaced($outcome);
     }
 
     /**
@@ -291,9 +291,14 @@ class ZipController extends Controller
      */
     protected function refundCharge(array $charge, string $checkoutId, int $cartId, string $baseGrandTotal): string
     {
-        $amount = isset($charge['amount']) && is_numeric($charge['amount'])
-            ? (string) $charge['amount']
-            : $baseGrandTotal;
+        $amount = $baseGrandTotal;
+
+        if (
+            isset($charge['amount'])
+            && is_numeric($charge['amount'])
+        ) {
+            $amount = (string) $charge['amount'];
+        }
 
         try {
             $this->zipClient->refund((string) $charge['id'], $amount, (string) $cartId, ZipClient::idempotencyKey('refund', $checkoutId));

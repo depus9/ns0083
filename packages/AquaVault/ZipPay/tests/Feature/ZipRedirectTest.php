@@ -99,6 +99,7 @@ it('should bring the customer back when zip returns no checkout link', function 
 
 it('should bring the customer back when the api key is missing', function () {
     fakeZipCheckout();
+
     $this->setConfig('sales.payment_methods.zip.api_key', '');
 
     $cart = zipReadyCart($this);
@@ -124,6 +125,7 @@ it('should not send a cart paying by another method to zip', function () {
 
 it('should not send a cart above the maximum order total to zip', function () {
     fakeZipCheckout();
+
     $this->setConfig('sales.payment_methods.zip.maximum_order', '0.50');
 
     $cart = zipReadyCart($this);
