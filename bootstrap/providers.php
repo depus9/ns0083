@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use AquaVault\Afterpay\Providers\AfterpayServiceProvider;
 use AquaVault\Theme\Providers\AquaVaultServiceProvider;
+use AquaVault\ZipPay\Providers\ZipPayServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
 use Webkul\BookingProduct\Providers\BookingProductServiceProvider;
@@ -60,6 +61,7 @@ return [
     AdminServiceProvider::class,
     AquaVaultServiceProvider::class,
     AfterpayServiceProvider::class,
+    ZipPayServiceProvider::class,
     AttributeServiceProvider::class,
     BookingProductServiceProvider::class,
     CMSServiceProvider::class,

@@ -18,6 +18,9 @@
         <testsuite name="AquaVault Afterpay Feature Test">
             <directory suffix="Test.php">packages/AquaVault/Afterpay/tests/Feature</directory>
         </testsuite>
+        <testsuite name="AquaVault ZipPay Feature Test">
+            <directory suffix="Test.php">packages/AquaVault/ZipPay/tests/Feature</directory>
+        </testsuite>
 
         <!-- Admin package testsuites. -->
         <testsuite name="Admin Feature Test">

@@ -1,0 +1,25 @@
+{
+    "name": "aquavault/zip-pay",
+    "license": "MIT",
+    "description": "Zip redirect checkout for AquaVault",
+    "authors": [
+        {
+            "name": "AquaVault"
+        }
+    ],
+    "require": {},
+    "autoload": {
+        "psr-4": {
+            "AquaVault\\ZipPay\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AquaVault\\ZipPay\\Providers\\ZipPayServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}
