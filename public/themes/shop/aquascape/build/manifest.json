@@ -1,0 +1,280 @@
+{
+  "_veeValidate-Tm4e9MTb.js": {
+    "file": "assets/veeValidate-Tm4e9MTb.js",
+    "name": "veeValidate",
+    "imports": [
+      "_vue-Dia3DOqF.js"
+    ]
+  },
+  "_vendor-BShsK0Dn.js": {
+    "file": "assets/vendor-BShsK0Dn.js",
+    "name": "vendor"
+  },
+  "_vue-Dia3DOqF.js": {
+    "file": "assets/vue-Dia3DOqF.js",
+    "name": "vue"
+  },
+  "src/Resources/assets/css/app.css": {
+    "file": "assets/app-BMYRAqjd.css",
+    "src": "src/Resources/assets/css/app.css",
+    "isEntry": true
+  },
+  "src/Resources/assets/fonts/OFL-dm-serif-display.txt": {
+    "file": "assets/OFL-dm-serif-display-DsNmX0k7.txt",
+    "src": "src/Resources/assets/fonts/OFL-dm-serif-display.txt"
+  },
+  "src/Resources/assets/fonts/OFL-manrope.txt": {
+    "file": "assets/OFL-manrope-DF84houS.txt",
+    "src": "src/Resources/assets/fonts/OFL-manrope.txt"
+  },
+  "src/Resources/assets/fonts/bagisto-shop.woff": {
+    "file": "assets/bagisto-shop-BHAKyv0r.woff",
+    "src": "src/Resources/assets/fonts/bagisto-shop.woff"
+  },
+  "src/Resources/assets/fonts/dm-serif-display-latin.woff2": {
+    "file": "assets/dm-serif-display-latin-PZaWxF7G.woff2",
+    "src": "src/Resources/assets/fonts/dm-serif-display-latin.woff2"
+  },
+  "src/Resources/assets/fonts/manrope-latin.woff2": {
+    "file": "assets/manrope-latin-DJf-PKTH.woff2",
+    "src": "src/Resources/assets/fonts/manrope-latin.woff2"
+  },
+  "src/Resources/assets/images/cash-on-delivery.png": {
+    "file": "assets/cash-on-delivery-Ck2rBtSq.png",
+    "src": "src/Resources/assets/images/cash-on-delivery.png"
+  },
+  "src/Resources/assets/images/default-language.svg": {
+    "file": "assets/default-language-BxH8WlkY.svg",
+    "src": "src/Resources/assets/images/default-language.svg"
+  },
+  "src/Resources/assets/images/edge.webp": {
+    "file": "assets/edge-CXBCQvII.webp",
+    "src": "src/Resources/assets/images/edge.webp"
+  },
+  "src/Resources/assets/images/empty-dwn-product.png": {
+    "file": "assets/empty-dwn-product-BWHI0F7p.png",
+    "src": "src/Resources/assets/images/empty-dwn-product.png"
+  },
+  "src/Resources/assets/images/favicon.ico": {
+    "file": "assets/favicon-BT07-9ld.ico",
+    "src": "src/Resources/assets/images/favicon.ico"
+  },
+  "src/Resources/assets/images/fish.webp": {
+    "file": "assets/fish-wvc-AFXz.webp",
+    "src": "src/Resources/assets/images/fish.webp"
+  },
+  "src/Resources/assets/images/fish/ember.webp": {
+    "file": "assets/ember-Doo5o7Pa.webp",
+    "src": "src/Resources/assets/images/fish/ember.webp"
+  },
+  "src/Resources/assets/images/fish/neon.webp": {
+    "file": "assets/neon-DbJtswH5.webp",
+    "src": "src/Resources/assets/images/fish/neon.webp"
+  },
+  "src/Resources/assets/images/large-product-placeholder.webp": {
+    "file": "assets/large-product-placeholder-B9xoAuKQ.webp",
+    "src": "src/Resources/assets/images/large-product-placeholder.webp"
+  },
+  "src/Resources/assets/images/logo-light.svg": {
+    "file": "assets/logo-light-BdE1heKt.svg",
+    "src": "src/Resources/assets/images/logo-light.svg"
+  },
+  "src/Resources/assets/images/logo.svg": {
+    "file": "assets/logo-3Sg98sPR.svg",
+    "src": "src/Resources/assets/images/logo.svg"
+  },
+  "src/Resources/assets/images/medium-product-placeholder.webp": {
+    "file": "assets/medium-product-placeholder-INODB-G2.webp",
+    "src": "src/Resources/assets/images/medium-product-placeholder.webp"
+  },
+  "src/Resources/assets/images/money-transfer.png": {
+    "file": "assets/money-transfer-BNjtOcYo.png",
+    "src": "src/Resources/assets/images/money-transfer.png"
+  },
+  "src/Resources/assets/images/no-address.png": {
+    "file": "assets/no-address-Yuv0_Gj6.png",
+    "src": "src/Resources/assets/images/no-address.png"
+  },
+  "src/Resources/assets/images/pay/afterpay.svg": {
+    "file": "assets/afterpay-B5PfoQU9.svg",
+    "src": "src/Resources/assets/images/pay/afterpay.svg"
+  },
+  "src/Resources/assets/images/pay/amex.svg": {
+    "file": "assets/amex-BegL5te2.svg",
+    "src": "src/Resources/assets/images/pay/amex.svg"
+  },
+  "src/Resources/assets/images/pay/apple_pay.svg": {
+    "file": "assets/apple_pay-DFPFV_0T.svg",
+    "src": "src/Resources/assets/images/pay/apple_pay.svg"
+  },
+  "src/Resources/assets/images/pay/google_pay.svg": {
+    "file": "assets/google_pay-DSJ8UlAr.svg",
+    "src": "src/Resources/assets/images/pay/google_pay.svg"
+  },
+  "src/Resources/assets/images/pay/mastercard.svg": {
+    "file": "assets/mastercard-BggvWv9L.svg",
+    "src": "src/Resources/assets/images/pay/mastercard.svg"
+  },
+  "src/Resources/assets/images/pay/paypal.svg": {
+    "file": "assets/paypal-UcW4fzi6.svg",
+    "src": "src/Resources/assets/images/pay/paypal.svg"
+  },
+  "src/Resources/assets/images/pay/visa.svg": {
+    "file": "assets/visa-CjeXrSa5.svg",
+    "src": "src/Resources/assets/images/pay/visa.svg"
+  },
+  "src/Resources/assets/images/pay/zip.svg": {
+    "file": "assets/zip-BccJdDk9.svg",
+    "src": "src/Resources/assets/images/pay/zip.svg"
+  },
+  "src/Resources/assets/images/payglocal.png": {
+    "file": "assets/payglocal-CSDEoMi_.png",
+    "src": "src/Resources/assets/images/payglocal.png"
+  },
+  "src/Resources/assets/images/paypal.png": {
+    "file": "assets/paypal-CIu1GKlz.png",
+    "src": "src/Resources/assets/images/paypal.png"
+  },
+  "src/Resources/assets/images/payu.png": {
+    "file": "assets/payu-Lrh50Ekl.png",
+    "src": "src/Resources/assets/images/payu.png"
+  },
+  "src/Resources/assets/images/phonepe.png": {
+    "file": "assets/phonepe-0x8o_RaK.png",
+    "src": "src/Resources/assets/images/phonepe.png"
+  },
+  "src/Resources/assets/images/razorpay.png": {
+    "file": "assets/razorpay-Cbr80qFP.png",
+    "src": "src/Resources/assets/images/razorpay.png"
+  },
+  "src/Resources/assets/images/review.png": {
+    "file": "assets/review-DAfWIoNE.png",
+    "src": "src/Resources/assets/images/review.png"
+  },
+  "src/Resources/assets/images/scenes/background.webp": {
+    "file": "assets/background-DI6wOo-g.webp",
+    "src": "src/Resources/assets/images/scenes/background.webp"
+  },
+  "src/Resources/assets/images/scenes/dutch.webp": {
+    "file": "assets/dutch-iEhhu2Ip.webp",
+    "src": "src/Resources/assets/images/scenes/dutch.webp"
+  },
+  "src/Resources/assets/images/scenes/floating.webp": {
+    "file": "assets/floating-D5X75Q0q.webp",
+    "src": "src/Resources/assets/images/scenes/floating.webp"
+  },
+  "src/Resources/assets/images/scenes/foreground.webp": {
+    "file": "assets/foreground-CBpbecHf.webp",
+    "src": "src/Resources/assets/images/scenes/foreground.webp"
+  },
+  "src/Resources/assets/images/scenes/high-tech.webp": {
+    "file": "assets/high-tech-BpeWg2WS.webp",
+    "src": "src/Resources/assets/images/scenes/high-tech.webp"
+  },
+  "src/Resources/assets/images/scenes/iwagumi.webp": {
+    "file": "assets/iwagumi-CH6V-yzX.webp",
+    "src": "src/Resources/assets/images/scenes/iwagumi.webp"
+  },
+  "src/Resources/assets/images/scenes/low-tech.webp": {
+    "file": "assets/low-tech-C_qgj3-P.webp",
+    "src": "src/Resources/assets/images/scenes/low-tech.webp"
+  },
+  "src/Resources/assets/images/scenes/midground.webp": {
+    "file": "assets/midground-TCTqB0E_.webp",
+    "src": "src/Resources/assets/images/scenes/midground.webp"
+  },
+  "src/Resources/assets/images/scenes/nano.webp": {
+    "file": "assets/nano-CTWkHXpX.webp",
+    "src": "src/Resources/assets/images/scenes/nano.webp"
+  },
+  "src/Resources/assets/images/scenes/nature.webp": {
+    "file": "assets/nature-BRHNxF_4.webp",
+    "src": "src/Resources/assets/images/scenes/nature.webp"
+  },
+  "src/Resources/assets/images/small-product-placeholder.webp": {
+    "file": "assets/small-product-placeholder-CMT26fOX.webp",
+    "src": "src/Resources/assets/images/small-product-placeholder.webp"
+  },
+  "src/Resources/assets/images/spinner.svg": {
+    "file": "assets/spinner-CWS6ej98.svg",
+    "src": "src/Resources/assets/images/spinner.svg"
+  },
+  "src/Resources/assets/images/stripe.png": {
+    "file": "assets/stripe-WsnmAxt1.png",
+    "src": "src/Resources/assets/images/stripe.png"
+  },
+  "src/Resources/assets/images/tank/life.webp": {
+    "file": "assets/life-Dpu1Ezhx.webp",
+    "src": "src/Resources/assets/images/tank/life.webp"
+  },
+  "src/Resources/assets/images/tank/plants-front.webp": {
+    "file": "assets/plants-front-bN_5O-o6.webp",
+    "src": "src/Resources/assets/images/tank/plants-front.webp"
+  },
+  "src/Resources/assets/images/tank/plants.webp": {
+    "file": "assets/plants-D4o3idvU.webp",
+    "src": "src/Resources/assets/images/tank/plants.webp"
+  },
+  "src/Resources/assets/images/tank/soil.webp": {
+    "file": "assets/soil-BoGOsDtQ.webp",
+    "src": "src/Resources/assets/images/tank/soil.webp"
+  },
+  "src/Resources/assets/images/tank/stone.webp": {
+    "file": "assets/stone-BUeSMwXI.webp",
+    "src": "src/Resources/assets/images/tank/stone.webp"
+  },
+  "src/Resources/assets/images/tank/wood.webp": {
+    "file": "assets/wood-1kY23JmI.webp",
+    "src": "src/Resources/assets/images/tank/wood.webp"
+  },
+  "src/Resources/assets/images/thank-you.png": {
+    "file": "assets/thank-you-DmU2b0GQ.png",
+    "src": "src/Resources/assets/images/thank-you.png"
+  },
+  "src/Resources/assets/images/user-placeholder.png": {
+    "file": "assets/user-placeholder-C_FiyGd9.png",
+    "src": "src/Resources/assets/images/user-placeholder.png"
+  },
+  "src/Resources/assets/images/vessels/amazon-frogbit.webp": {
+    "file": "assets/amazon-frogbit-Dw0KJsa2.webp",
+    "src": "src/Resources/assets/images/vessels/amazon-frogbit.webp"
+  },
+  "src/Resources/assets/images/vessels/amazon-sword.webp": {
+    "file": "assets/amazon-sword-VIlYAhAq.webp",
+    "src": "src/Resources/assets/images/vessels/amazon-sword.webp"
+  },
+  "src/Resources/assets/images/vessels/anubias-nana.webp": {
+    "file": "assets/anubias-nana-Bb_f_8uG.webp",
+    "src": "src/Resources/assets/images/vessels/anubias-nana.webp"
+  },
+  "src/Resources/assets/images/vessels/cryptocoryne-wendtii.webp": {
+    "file": "assets/cryptocoryne-wendtii-DA6EjPK8.webp",
+    "src": "src/Resources/assets/images/vessels/cryptocoryne-wendtii.webp"
+  },
+  "src/Resources/assets/images/vessels/java-fern.webp": {
+    "file": "assets/java-fern-IbtkFBxA.webp",
+    "src": "src/Resources/assets/images/vessels/java-fern.webp"
+  },
+  "src/Resources/assets/images/vessels/ludwigia-super-red.webp": {
+    "file": "assets/ludwigia-super-red-DKyt7ck9.webp",
+    "src": "src/Resources/assets/images/vessels/ludwigia-super-red.webp"
+  },
+  "src/Resources/assets/images/wishlist.png": {
+    "file": "assets/wishlist-BXbN0Noo.png",
+    "src": "src/Resources/assets/images/wishlist.png"
+  },
+  "src/Resources/assets/js/app.js": {
+    "file": "assets/app-VknYZqBf.js",
+    "name": "app",
+    "src": "src/Resources/assets/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_vue-Dia3DOqF.js",
+      "_vendor-BShsK0Dn.js",
+      "_veeValidate-Tm4e9MTb.js"
+    ],
+    "css": [
+      "assets/app-DPIY9Iht.css"
+    ]
+  }
+}
