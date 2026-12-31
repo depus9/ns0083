@@ -74,6 +74,7 @@
             "Database\\Seeders\\": "database/seeders/",
             "Webkul\\Admin\\": "packages/Webkul/Admin/src",
             "AquaVault\\Theme\\": "packages/AquaVault/Theme/src",
+            "AquaVault\\Aquascape\\": "packages/AquaVault/Aquascape/src",
             "AquaVault\\Afterpay\\": "packages/AquaVault/Afterpay/src",
             "AquaVault\\ZipPay\\": "packages/AquaVault/ZipPay/src",
             "Webkul\\Attribute\\": "packages/Webkul/Attribute/src",
@@ -123,6 +124,7 @@
         "psr-4": {
             "Tests\\": "tests/",
             "AquaVault\\Theme\\Tests\\": "packages/AquaVault/Theme/tests",
+            "AquaVault\\Aquascape\\Tests\\": "packages/AquaVault/Aquascape/tests",
             "AquaVault\\Afterpay\\Tests\\": "packages/AquaVault/Afterpay/tests",
             "AquaVault\\ZipPay\\Tests\\": "packages/AquaVault/ZipPay/tests",
             "Webkul\\Admin\\Tests\\": "packages/Webkul/Admin/tests",
