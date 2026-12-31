@@ -45,3 +45,14 @@ skills-lock.json
 /vendor
 yarn.lock
 yarn-error.log
+.DS_Store
+Thumbs.db
+*.log
+.env.*
+!.env.example
+/*.sql
+/*.zip
+/*.tar.gz
+/storage/*.sql
+/storage/*.zip
+/storage/*.tar.gz
