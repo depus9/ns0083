@@ -1,5 +1,9 @@
 <?php
 
+use AquaVault\Aquascape\Sections\PlantHero;
+use AquaVault\Aquascape\Sections\PlantPlaces;
+use AquaVault\Aquascape\Sections\TankBuilder;
+use AquaVault\Aquascape\Sections\TankStyles;
 use AquaVault\Theme\CacheFilters\BrandIcon;
 use AquaVault\Theme\CacheFilters\BrandLogo;
 use AquaVault\Theme\Sections\FooterLinks;
@@ -186,6 +190,38 @@ return [
                     */
 
                     'placeholders' => [],
+                ],
+            ],
+        ],
+
+        'aquascape' => [
+            'name' => 'Aquascape',
+            'assets_path' => 'public/themes/shop/aquascape',
+            'views_path' => 'resources/themes/aquascape/views',
+            'views_namespace' => 'aquascape',
+            'vite' => [
+                'hot_file' => 'aquascape-vite.hot',
+                'build_directory' => 'themes/shop/aquascape/build',
+                'package_assets_directory' => 'src/Resources/assets',
+            ],
+            'customize' => [
+                'sections' => [
+                    PlantHero::class,
+                    PlantPlaces::class,
+                    TankBuilder::class,
+                    TankStyles::class,
+                    SectionTypeEnum::STATIC_CONTENT,
+                    SectionTypeEnum::PRODUCT_CAROUSEL,
+                    SectionTypeEnum::CATEGORY_CAROUSEL,
+                    SectionTypeEnum::IMAGE_CAROUSEL,
+                    SectionTypeEnum::SERVICES_CONTENT,
+                    FooterLinks::class,
+                ],
+                'image_cache' => [
+                    'templates' => [
+                        'brand-logo' => BrandLogo::class,
+                        'brand-icon' => BrandIcon::class,
+                    ],
                 ],
             ],
         ],

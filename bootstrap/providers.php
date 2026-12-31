@@ -2,6 +2,7 @@
 
 use App\Providers\AppServiceProvider;
 use AquaVault\Afterpay\Providers\AfterpayServiceProvider;
+use AquaVault\Aquascape\Providers\AquascapeServiceProvider;
 use AquaVault\Theme\Providers\AquaVaultServiceProvider;
 use AquaVault\ZipPay\Providers\ZipPayServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
@@ -60,6 +61,7 @@ return [
     OmnibusServiceProvider::class,
     AdminServiceProvider::class,
     AquaVaultServiceProvider::class,
+    AquascapeServiceProvider::class,
     AfterpayServiceProvider::class,
     ZipPayServiceProvider::class,
     AttributeServiceProvider::class,

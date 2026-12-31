@@ -1,6 +1,7 @@
 <?php
 
 use AquaVault\Afterpay\Tests\AfterpayTestCase;
+use AquaVault\Aquascape\Tests\AquascapeTestCase;
 use AquaVault\Theme\Tests\AquaVaultTestCase;
 use AquaVault\ZipPay\Tests\ZipPayTestCase;
 use Illuminate\Support\Facades\Storage;
@@ -45,6 +46,7 @@ ini_set('memory_limit', '1024M');
 */
 
 uses(AquaVaultTestCase::class)->in('../packages/AquaVault/Theme/tests');
+uses(AquascapeTestCase::class)->in('../packages/AquaVault/Aquascape/tests');
 uses(AfterpayTestCase::class)->in('../packages/AquaVault/Afterpay/tests');
 uses(ZipPayTestCase::class)->in('../packages/AquaVault/ZipPay/tests');
 uses(AdminTestCase::class)->in('../packages/Webkul/Admin/tests');
